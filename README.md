@@ -1,0 +1,64 @@
+# prado-skills
+
+<p align="center">
+  <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
+  <img alt="Status beta" src="https://img.shields.io/badge/status-beta-B87A12?style=flat-square&labelColor=1B2632">
+</p>
+
+**Atomic AI agent skills for everyday use, learning, and productivity.**
+Each skill does one job well — install only what you need, reuse across projects, and customize it your way.
+
+## Skills
+
+| Skill | Job | Example |
+|---|---|---|
+| _Coming soon_ | First skills will be added under `skills/beta/` | — |
+
+> New skills start in `skills/beta/` while being tested and refined through real-world use.
+
+## Install
+
+### Using the terminal
+
+```sh
+git clone https://github.com/refersonprado/prado-skills.git && cd prado-skills
+scripts/install.sh                 # install all skills
+scripts/install.sh <skill-name>    # or only the ones you want
+```
+
+By default, skills are copied into `~/.claude/skills` (override with `SKILLS_DIR`).
+
+Examples for other agents:
+
+```sh
+SKILLS_DIR=~/.agents/skills scripts/install.sh
+SKILLS_DIR=.agent/skills scripts/install.sh
+```
+
+### Asking your AI agent
+
+```txt
+Clone https://github.com/refersonprado/prado-skills and install the skills for me, following its AGENTS.md.
+```
+
+## Structure
+
+```text
+prado-skills/
+├── skills/
+│   └── beta/
+│       └── <name>/
+│           ├── SKILL.md     # Instructions for the agent
+│           └── README.md    # Usage and examples for humans
+├── scripts/
+│   └── install.sh           # Installer (all or selective)
+├── AGENTS.md                # Installation and maintenance guide for agents
+├── CONTRIBUTING.md          # How to add a new skill
+├── README.md                # English documentation
+└── README.pt-BR.md          # Portuguese documentation
+```
+
+## License
+
+[MIT](LICENSE)
