@@ -1,10 +1,10 @@
 # english-flashcards
 
-Transforma qualquer tema, texto, letra de música ou lista de palavras em **flashcards de inglês** prontos para estudar — no chat (Markdown) ou em arquivo `.tsv` pronto para importar no **Anki**.
+Transforma qualquer tema, texto, letra de música ou lista de palavras em **flashcards visuais e interativos de inglês** (artefato HTML com flip, barra de progresso, embaralhar, pronúncia e download `.tsv` para o Anki) — com fallback em Markdown para agentes que só exibem texto.
 
 ## Requisitos
 
-Nenhum. Funciona apenas com Markdown (sem scripts ou dependências externas).
+Nenhum. Funciona apenas com Markdown (e gera HTML autocontido quando o agente suporta artefatos visuais).
 
 ## O que vai em cada card
 
@@ -27,7 +27,7 @@ Crie 15 flashcards nível B2 sobre reuniões de trabalho e exporte em arquivo TS
 
 ## Importando no Anki
 
-Quando pedir o formato Anki (`.tsv`):
+Quando baixar ou pedir o formato Anki (`.tsv`):
 
 1. Abra o Anki → **Arquivo → Importar**
 2. Selecione o arquivo `.tsv` gerado

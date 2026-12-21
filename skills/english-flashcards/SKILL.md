@@ -1,11 +1,11 @@
 ---
 name: english-flashcards
-description: Generate practical English flashcards from a topic, CEFR level, word list, text, song, or article. Outputs clean study cards in chat and optional Anki-ready CSV/TSV files. Use when the user asks to create English flashcards, vocabulary cards, Anki decks, or study cards for English words and expressions.
+description: Generate interactive, visual English flashcards from a topic, CEFR level, word list, text, song, or article. Prefers creating a rich interactive HTML artifact (flip cards, progress bar, shuffle, Anki .tsv export) with Markdown fallback. Use when the user asks to create English flashcards, vocabulary cards, Anki decks, or study cards for English words and expressions.
 ---
 
 # English Flashcards
 
-Turn any topic, word list, article, song lyric, or text into concise, high-value English flashcards for Brazilian Portuguese speakers.
+Turn any topic, word list, article, song lyric, or text into concise, interactive English flashcards for Brazilian Portuguese speakers.
 
 ## Input handling
 
@@ -14,32 +14,31 @@ Infer from the user's request (do not ask unnecessary questions unless the input
 - **Source / Topic**: a theme (e.g. travel, work meetings, daily routine), a pasted text/lyric, or a list of words/expressions.
 - **Level (CEFR)**: `A1`, `A2`, `B1`, `B2`, or `C1`. Default to `B1` if not specified.
 - **Count**: default to `10` cards when a topic is given; when the user provides a word list, make one card per item.
-- **Format**:
-  - `markdown` (default): clean cards directly in the chat.
-  - `anki`: semicolon/tab-separated (`TSV`) file ready for Anki import (`front`, `back`, `tags`), plus a short preview in chat.
+- **Output mode**:
+  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` deck with flip animation, next/previous navigation, progress bar, "Acertei" / "Revisar" status buttons, shuffle, pronunciation button (Web Speech API `en-US` with safe fallback), and a one-click Anki `.tsv` download button. Keep the layout clean, responsive, and compatible with both light and dark themes.
+  - **Markdown fallback**: if the user explicitly asks for plain text/Markdown or the environment does not support HTML artifacts, render the cards cleanly in chat.
+  - **Anki `.tsv` export**: whenever the user requests Anki/TSV/CSV, also write a UTF-8 `.tsv` file (3 columns: `Front`, `Back` with `<br>`, `Tags`).
 
 ## Card structure
 
 Keep every card focused on **one** word, expression, or phrasal verb. Use natural, everyday English — never stiff dictionary definitions.
 
 - **Front**:
-  - Word or expression in bold + category (`phrasal verb`, `noun`, `verb`, `adjective`, `idiom`, `expression`)
+  - Word or expression + category (`phrasal verb`, `noun`, `verb`, `adjective`, `idiom`, `expression`)
   - Optional short context cue if the word has multiple meanings
 - **Back**:
   - **Meaning (PT-BR)**: short, natural translation
   - **Example**: one natural English sentence at the user's level + PT-BR translation
-  - **Pronunciation**: simple IPA (e.g. `/ˈfiː.ɡjʊər aʊt/`)
+  - **Pronunciation**: simple IPA (e.g. `/ˈfɪɡ.jər aʊt/`)
   - **Note (optional)**: include only when genuinely helpful — e.g. false cognate alert (*actually* ≠ atualmente), formal vs. casual usage, common preposition, or 1–2 common synonyms.
 
 ## Workflow
 
 1. Select high-utility vocabulary from the topic or source (skip overly trivial words unless the level is `A1`).
-2. Generate each card following the structure above.
-3. If the user asked for **Anki** (or CSV/TSV export):
-   - Write a UTF-8 `.tsv` file (tab-separated, no header needed unless requested) with 3 columns: `Front`, `Back` (using `<br>` for clean line breaks inside Anki), and `Tags` (space-separated, e.g. `english b1 travel`).
-   - Escape any literal tabs or newlines inside fields.
-   - Briefly explain Anki import settings: `File → Import`, separator `Tab`, allow HTML in fields.
-4. End with a short offer (1 line): e.g., generate more cards on the same theme, export to Anki `.tsv`, or run a quick quiz with the words.
+2. Build the deck following the card structure above.
+3. Generate the interactive HTML artifact (or Markdown fallback if requested/unsupported).
+4. If Anki `.tsv` was requested, write the `.tsv` file escaping tabs/newlines and explain Anki import settings (`File → Import`, separator `Tab`, allow HTML in fields).
+5. End with a short 1-line offer (e.g. add more cards or test these words with `english-quiz`).
 
 ## Quality checks
 

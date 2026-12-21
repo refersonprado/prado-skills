@@ -1,10 +1,10 @@
 # english-quiz
 
-Roda um **quiz interativo de inglês** (uma pergunta por vez) adaptado ao seu nível (A1–C1), tema, ponto gramatical ou lista de palavras — inclusive reaproveitando flashcards gerados pela `english-flashcards`.
+Roda um **quiz visual e interativo de inglês** (artefato HTML com feedback imediato, placar, explicações e tela final para revisar erros) adaptado ao seu nível (A1–C1), tema, ponto gramatical ou lista de palavras — com fallback em chat (uma pergunta por vez) quando o agente não suporta HTML.
 
 ## Requisitos
 
-Nenhum. Funciona apenas com Markdown (sem scripts ou dependências externas).
+Nenhum. Funciona apenas com Markdown (e gera HTML autocontido quando o agente suporta artefatos visuais).
 
 ## Formatos de pergunta
 

@@ -1,11 +1,11 @@
 ---
 name: english-quiz
-description: Run an interactive English quiz adapted to the user's CEFR level, topic, grammar point, or word list (including flashcards generated earlier). Asks one question at a time, explains every answer, and tracks the score. Use when the user asks for an English quiz, practice questions, grammar drill, or to test their English vocabulary.
+description: Run an interactive, visual English quiz adapted to the user's CEFR level, topic, grammar point, or word list (including flashcards generated earlier). Prefers creating a rich interactive HTML artifact with instant feedback, score tracking, and review summary, with chat-based one-question-at-a-time fallback. Use when the user asks for an English quiz, practice questions, grammar drill, or to test their English vocabulary.
 ---
 
 # English Quiz
 
-Run a focused, encouraging, one-question-at-a-time English quiz for Brazilian Portuguese speakers.
+Run a focused, encouraging English quiz for Brazilian Portuguese speakers.
 
 ## Input handling
 
@@ -16,27 +16,16 @@ Infer from the user's request without unnecessary setup questions:
 - **Length**: default to `5` questions.
 - **Question formats** (mix them unless the user asks for one):
   - Multiple choice (`A`–`D`)
-  - Fill in the blank
+  - Fill in the blank (with clickable options or input)
   - Translate PT-BR → EN
   - Spot and fix the error
-
-## Quiz loop
-
-1. Announce the quiz briefly in **1 line** (topic, level, number of questions).
-2. Ask **only one question per turn** and wait for the user's answer before revealing the solution.
-3. After the user answers:
-   - Say clearly if it is **correct**, **almost right**, or **incorrect**.
-   - Give a short, practical explanation in PT-BR (max 3 lines).
-   - If relevant, show a more natural native phrasing.
-   - Show the running score (e.g. `Placar: 2/3`) and immediately ask the next question.
-4. When all questions are finished, present a short **Summary**:
-   - Final score (e.g. `4/5`)
-   - What went well
-   - Weak spots / expressions to review
-   - One-line offer: turn missed items into `english-flashcards` or start another round.
+- **Output mode**:
+  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` quiz app showing one question at a time, progress bar, running score, instant color-coded feedback with a short PT-BR explanation (max 3 lines), more natural native phrasing when relevant, and a final summary screen showing score, missed questions, and a button to retry missed questions. Keep it clean, responsive, and compatible with both light and dark themes.
+  - **Chat fallback**: if the user asks for text-only/chat mode or the environment does not support HTML artifacts, run the quiz in chat asking **one question per turn**, waiting for the answer before explaining and showing the next question.
 
 ## Quality checks
 
 - Only one unambiguous correct answer on multiple-choice questions.
+- Explanations in PT-BR must be concise and practical (max 3 lines).
 - Keep sentences natural and realistic for the requested CEFR level.
-- Never dump all questions at once unless the user explicitly asks for a printable/static list.
+- At the end of a chat quiz, show final score, weak spots, and offer to turn missed items into `english-flashcards`.
