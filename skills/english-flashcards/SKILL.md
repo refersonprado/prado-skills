@@ -15,7 +15,13 @@ Infer from the user's request (do not ask unnecessary questions unless the input
 - **Level (CEFR)**: `A1`, `A2`, `B1`, `B2`, or `C1`. Default to `B1` if not specified.
 - **Count**: default to `10` cards when a topic is given; when the user provides a word list, make one card per item.
 - **Output mode**:
-  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` deck with flip animation, next/previous navigation, progress bar, "Acertei" / "Revisar" status buttons, shuffle, pronunciation button (Web Speech API `en-US` with safe fallback), and a one-click Anki `.tsv` download button. Keep the layout clean, responsive, and compatible with both light and dark themes.
+  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` deck with:
+    - 3D flip animation, next/previous navigation, shuffle, and keyboard shortcuts (`Space` to flip, arrows to navigate).
+    - **Visual status dots** showing every card's state at a glance (unanswered / `Acertei` / `Revisar`), clickable to jump to any card, plus a status badge on the active card.
+    - **Strict native English audio**: select the best available `en-US`/`en-GB` voice from `speechSynthesis.getVoices()` (prioritizing `natural`/`neural`/`enhanced`/`Google US English` voices) — never fall back to a Portuguese/non-English voice; if no English voice is installed, show a clear inline warning instead of playing broken audio. Allow listening to both the word and the example sentence.
+    - **Completion summary screen**: once every card in the round is marked, automatically show the score (`X / N`), a celebratory message if 100%, specific improvement tips per card marked **Revisar** (or next-step practice tips if 100%), a **"Revisar pendentes (X)"** button that starts a focused round with *only* those cards, and a **"Recomeçar deck completo"** button.
+    - One-click **Anki `.tsv` download** button.
+    - Clean, responsive layout compatible with both light and dark themes.
   - **Markdown fallback**: if the user explicitly asks for plain text/Markdown or the environment does not support HTML artifacts, render the cards cleanly in chat.
   - **Anki `.tsv` export**: whenever the user requests Anki/TSV/CSV, also write a UTF-8 `.tsv` file (3 columns: `Front`, `Back` with `<br>`, `Tags`).
 
@@ -31,6 +37,7 @@ Keep every card focused on **one** word, expression, or phrasal verb. Use natura
   - **Example**: one natural English sentence at the user's level + PT-BR translation
   - **Pronunciation**: simple IPA (e.g. `/ˈfɪɡ.jər aʊt/`)
   - **Note (optional)**: include only when genuinely helpful — e.g. false cognate alert (*actually* ≠ atualmente), formal vs. casual usage, common preposition, or 1–2 common synonyms.
+  - **Tip (for summary screen)**: one short actionable sentence on how to practice or avoid mistakes with this card.
 
 ## Workflow
 
