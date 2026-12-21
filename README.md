@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Status beta" src="https://img.shields.io/badge/status-beta-B87A12?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-1-2F8A5B?style=flat-square&labelColor=1B2632">
 </p>
 
 **Atomic AI agent skills for everyday use, learning, and productivity.**
@@ -13,9 +13,10 @@ Each skill does one job well — install only what you need, reuse across projec
 
 | Skill | Job | Example |
 |---|---|---|
-| _Coming soon_ | First skills will be added under `skills/beta/` | — |
+| **English & Languages** | | |
+| [`english-flashcards`](skills/english-flashcards) | Turns topics, texts, or word lists into English flashcards (Markdown or Anki-ready `.tsv`). | `Create 10 B1 English flashcards about travel` |
 
-> New skills start in `skills/beta/` while being tested and refined through real-world use.
+Each skill folder includes its own `README.md` with usage examples and details.
 
 ## Install
 
@@ -23,8 +24,8 @@ Each skill does one job well — install only what you need, reuse across projec
 
 ```sh
 git clone https://github.com/refersonprado/prado-skills.git && cd prado-skills
-scripts/install.sh                 # install all skills
-scripts/install.sh <skill-name>    # or only the ones you want
+scripts/install.sh                      # install all skills
+scripts/install.sh english-flashcards   # or only the ones you want
 ```
 
 By default, skills are copied into `~/.claude/skills` (override with `SKILLS_DIR`).
@@ -47,16 +48,15 @@ Clone https://github.com/refersonprado/prado-skills and install the skills for m
 ```text
 prado-skills/
 ├── skills/
-│   └── beta/
-│       └── <name>/
-│           ├── SKILL.md     # Instructions for the agent
-│           └── README.md    # Usage and examples for humans
+│   └── <name>/
+│       ├── SKILL.md     # Instructions for the agent
+│       └── README.md    # Usage and examples for humans
 ├── scripts/
-│   └── install.sh           # Installer (all or selective)
-├── AGENTS.md                # Installation and maintenance guide for agents
-├── CONTRIBUTING.md          # How to add a new skill
-├── README.md                # English documentation
-└── README.pt-BR.md          # Portuguese documentation
+│   └── install.sh       # Installer (all or selective)
+├── AGENTS.md            # Installation and maintenance guide for agents
+├── CONTRIBUTING.md      # How to add a new skill
+├── README.md            # English documentation
+└── README.pt-BR.md      # Portuguese documentation
 ```
 
 ## License
