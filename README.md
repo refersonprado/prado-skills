@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Skills" src="https://img.shields.io/badge/skills-1-2F8A5B?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-2-2F8A5B?style=flat-square&labelColor=1B2632">
 </p>
 
 **Atomic AI agent skills for everyday use, learning, and productivity.**
@@ -15,6 +15,7 @@ Each skill does one job well — install only what you need, reuse across projec
 |---|---|---|
 | **English & Languages** | | |
 | [`english-flashcards`](skills/english-flashcards) | Turns topics, texts, or word lists into English flashcards (Markdown or Anki-ready `.tsv`). | `Create 10 B1 English flashcards about travel` |
+| [`english-quiz`](skills/english-quiz) | Runs an interactive one-question-at-a-time English quiz with feedback, score, and review summary. | `Run a B1 English quiz about travel` |
 
 Each skill folder includes its own `README.md` with usage examples and details.
 

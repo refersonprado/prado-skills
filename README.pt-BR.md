@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.md"><strong>English</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Skills" src="https://img.shields.io/badge/skills-1-2F8A5B?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-2-2F8A5B?style=flat-square&labelColor=1B2632">
 </p>
 
 **Skills atômicas para agentes de IA focadas no dia a dia, aprendizado e produtividade.**
@@ -15,6 +15,7 @@ Cada skill faz um único trabalho bem feito — você instala só o que precisa,
 |---|---|---|
 | **Inglês e Idiomas** | | |
 | [`english-flashcards`](skills/english-flashcards) | Transforma temas, textos ou listas de palavras em flashcards de inglês (Markdown ou `.tsv` pronto para o Anki). | `Crie 10 flashcards de inglês nível B1 sobre viagens` |
+| [`english-quiz`](skills/english-quiz) | Roda um quiz interativo de inglês (uma pergunta por vez) com feedback, placar e resumo de pontos fracos. | `Faça um quiz de inglês nível B1 sobre viagens` |
 
 A pasta de cada skill tem seu próprio `README.md` com exemplos, formato e instruções.
 
