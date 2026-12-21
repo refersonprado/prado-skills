@@ -23,6 +23,11 @@ Infer from the user's request without unnecessary setup questions:
   - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` quiz app showing one question at a time, progress bar, running score, instant color-coded feedback with a short PT-BR explanation (max 3 lines), more natural native phrasing when relevant, and a final summary screen showing score, missed questions, and a button to retry missed questions. Keep it clean, responsive, and compatible with both light and dark themes.
   - **Chat fallback**: if the user asks for text-only/chat mode or the environment does not support HTML artifacts, run the quiz in chat asking **one question per turn**, waiting for the answer before explaining and showing the next question.
 
+## Optional history integration (`english-history`)
+
+- If the user asks to be quizzed on due/overdue words, load items with `next_review <= today` from `english-history.json` (via `english-history`).
+- In the HTML summary screen, include a small **"Copiar p/ histórico"** button that copies a compact JSON payload of the quiz results (`correct` / `missed` per word + score) so the user can paste it into chat to update `english-history.json`.
+
 ## Quality checks
 
 - Only one unambiguous correct answer on multiple-choice questions.

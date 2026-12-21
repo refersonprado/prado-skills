@@ -47,6 +47,11 @@ Keep every card focused on **one** word, expression, or phrasal verb. Use natura
 4. If Anki `.tsv` was requested, write the `.tsv` file escaping tabs/newlines and explain Anki import settings (`File → Import`, separator `Tab`, allow HTML in fields).
 5. End with a short 1-line offer (e.g. add more cards or test these words with `english-quiz`).
 
+## Optional history integration (`english-history`)
+
+- If the user asks to review due/overdue cards, load items with `next_review <= today` from `english-history.json` (via `english-history`).
+- In the HTML summary screen, include a small **"Copiar p/ histórico"** button that copies a compact JSON payload of the round's results (`know` / `review` per word + score) so the user can easily paste it into chat to update `english-history.json`.
+
 ## Quality checks
 
 - Every English example sentence must sound natural to a native speaker and match the requested level.
