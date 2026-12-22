@@ -1,13 +1,16 @@
-# prado-skills
+<p align="center"><img src="docs/assets/banner.jpg" alt="prado-skills: atomic AI agent skills for learning & everyday life" width="100%"></p>
 
 <p align="center">
   <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
   <img alt="Skills" src="https://img.shields.io/badge/skills-5-2F8A5B?style=flat-square&labelColor=1B2632">
+  <a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.0-5B4CE2?style=flat-square&labelColor=1B2632"></a>
 </p>
 
 **Atomic AI agent skills for learning, everyday use, and productivity.**
 Each skill does one job well — install only what you need, reuse across projects, and customize it your way.
+
+<p align="center"><img src="docs/assets/hld-en.svg" alt="How the 5 prado-skills connect" width="760"></p>
 
 ## Skills
 
