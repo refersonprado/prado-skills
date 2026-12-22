@@ -1,29 +1,32 @@
 ---
 name: lesson
-description: Explain any topic or concept (tech, languages, science, history, finance, etc.) in an easy, beginner-friendly visual HTML artifact using a fixed template with a real-world hook, simple analogy, visual diagram/image when helpful, practical examples, common pitfalls, and a quick interactive comprehension check. Use when the user asks to learn, understand, or get a simple visual lesson/explanation about any subject.
+description: Explain any topic or concept (tech, languages, science, history, finance, etc.) in an easy, beginner-friendly visual HTML article using a fixed editorial template with a whiteboard SVG flowchart, tinted eyebrow narrative sections (scenario, what breaks, concept, example), inline code pills, IDE syntax-highlighted code blocks, and a quick interactive comprehension check. Use when the user asks to learn, understand, or get a simple visual lesson/explanation about any subject.
 ---
 
 # Lesson
 
-Turn any topic or concept into a **crystal-clear, easy-to-understand visual lesson** — starting from a real-world problem before introducing jargon.
+Turn any topic or concept into a **clean, editorial visual lesson** — starting from a concrete scenario and what breaks before naming the technical concept.
 
 ## Input handling
 
 Infer from the user's request (do not ask unnecessary questions unless the topic is empty):
 
 - **Topic**: anything the user wants to understand (e.g. "o que é uma API", "Docker vs VM", "Present Perfect", "juros compostos").
-- **Level**: default to `Simples` (zero-jargon friendly); adjust if the user asks for `Intermediário` or `Aprofundado`.
+- **Level**: default to simple/beginner-friendly; adjust if the user asks for intermediate or deeper detail.
 - **Language**: respond in the user's language (default PT-BR), keeping standard technical terms/English examples when helpful.
 
-## Visual diagram / image rules
+## Diagram style rules (whiteboard pastel SVG)
 
-Whenever a visual genuinely helps understanding, include **one** clean, colorful visual:
-
-- Prefer a clean, **polished inline SVG diagram** inside `diagramSvg` (designed to sit on the template's dotted canvas):
-  - Use a generous `viewBox` (e.g. `0 0 640 190`), `var(--card)` rounded cards (`rx="14"`) with subtle `<feDropShadow>` elevation, crisp `1.2px` borders, a small colored icon badge per node (blue `#3b82f6`, violet `#8b5cf6`, emerald `#10b981`), and smooth labeled arrows (`<marker>`). Avoid heavy solid-color header bars or emojis.
-  - Keep all SVG text `>= 12px`, high contrast, and concise (2–4 words per label).
-- If the topic is better illustrated with a real image and the environment supports image generation (e.g. `generate_image`), you may generate an illustration and reference it via `imageSrc` (data URI or accessible artifact path).
-- If no visual adds real clarity, omit both `diagramSvg` and `imageSrc` so the layout stays clean.
+- Place the main overview flowchart in `diagramSvg` (and optional inline diagrams inside individual `sections`).
+- Use a crisp **whiteboard aesthetic**:
+  - Soft tinted rounded rectangles (`rx="6"` or `rx="8"`) with thin `1.3px` matching borders:
+    - Neutral input/context: fill `#f3f4f6` (or `rgba(148,163,184,0.14)`), stroke `#cbd5e1`
+    - Core concept: fill `rgba(91,76,226,0.10)`, stroke `#5b4ce2`
+    - Good / success path: fill `rgba(22,163,74,0.11)`, stroke `#16a34a`
+    - Problem / regression / error: fill `rgba(220,38,38,0.09)`, stroke `#dc2626`
+    - Loopback / retry arrows: `#b45309`
+  - Orthogonal right-angle connectors (`M x y L x y`) with small sharp arrowheads (`<marker>`) and short crisp labels (`11px`–`12px`).
+  - Keep box labels short (2–4 words + optional monospace detail line).
 
 ## Output mode
 
@@ -31,46 +34,52 @@ Whenever a visual genuinely helps understanding, include **one** clean, colorful
   ```json
   {
     "title": "O que é uma API?",
-    "badge": "Simples",
-    "visualLabel": "Como um pedido viaja",
-    "hook": "Imagine entrar em um restaurante: você não vai direto até a cozinha pegar sua comida.",
-    "summary": "Uma API é o garçom que leva seu pedido até o sistema e traz a resposta pronta.",
-    "analogy": {
-      "label": "Analogia rápida",
-      "text": "Você = app · Garçom = API · Cozinha = servidor/banco de dados."
-    },
-    "diagramSvg": "<svg viewBox=\"0 0 640 190\" class=\"w-full h-auto\">...</svg>",
+    "subtitle": "No fim você consegue explicar por que apps não acessam o banco de dados direto — e quem faz essa ponte.",
+    "diagramSvg": "<svg viewBox=\"0 0 640 170\" class=\"w-full h-auto\">...</svg>",
     "imageSrc": null,
     "imageAlt": null,
-    "points": [
-      { "title": "Pedido (Request)", "body": "O app pede um dado específico (ex.: previsão do tempo)." },
-      { "title": "Processamento", "body": "O servidor valida o pedido e busca as informações." },
-      { "title": "Resposta (Response)", "body": "A API devolve só o resultado necessário, geralmente em JSON." }
-    ],
-    "examples": [
+    "sections": [
       {
-        "label": "Exemplo real",
-        "text": "Quando um app busca o clima atual, ele faz um pedido para uma API e recebe um JSON simples:",
-        "code": "GET /clima?cidade=SP",
-        "codeLang": "bash",
-        "codeTitle": "request.http"
+        "eyebrow": "O cenário",
+        "tone": "blue",
+        "title": "Um app que mostra a previsão do tempo",
+        "paragraphs": [
+          "Use crases para chips inline como `Request` e `Response`, e **negrito** para ênfase leve."
+        ],
+        "diagramSvg": "<svg ...>...</svg>",
+        "after": "Texto curto fechando o diagrama."
+      },
+      {
+        "eyebrow": "O que quebra",
+        "tone": "red",
+        "title": "Por que não acessar o banco direto?",
+        "paragraphs": ["..."]
+      },
+      {
+        "eyebrow": "Na prática",
+        "tone": "green",
+        "title": "Um pedido real em código",
+        "paragraphs": ["..."],
+        "code": "const res = await fetch(\"https://api.exemplo.com/clima?cidade=SP\");\nconst dados = await res.json();",
+        "codeLang": "js",
+        "codeTitle": "clima.js"
       }
     ],
-    "pitfall": "Achar que API é sempre um site. Na verdade, é a ponte para programas conversarem entre si.",
     "quickCheck": {
-      "question": "Na analogia do restaurante, quem representa a API?",
-      "options": ["O cliente", "O garçom", "A cozinha"],
+      "question": "Pergunta rápida para confirmar o entendimento?",
+      "options": ["Opção A", "Opção B", "Opção C"],
       "correct": 1,
-      "explanation": "O garçom leva o pedido e traz a resposta — exatamente o papel da API entre dois sistemas."
+      "explanation": "Explicação curta em 1 frase."
     },
-    "tldr": "API = contrato/ponte que permite um sistema pedir dados ou ações a outro sem expor como ele funciona por dentro."
+    "tldr": "Resumo direto em 1 frase."
   }
   ```
-  Do not redesign the layout from scratch so every lesson keeps the exact same clean, easy-to-scan visual structure (including IDE-styled syntax-highlighted code blocks with copy button).
+  Supported `tone` values for sections: `blue`, `red`, `indigo`, `green`, `amber`.
+  Do not redesign the layout from scratch so every lesson keeps this exact editorial look (whiteboard SVG flowcharts, tinted eyebrow badges, inline code pills, and GitHub Dark IDE code blocks with line numbers).
 - **Markdown fallback**: if the user explicitly asks for plain text/Markdown or the environment does not support HTML artifacts, render the same sections cleanly in chat.
 
 ## Quality checks
 
-- Always lead with the **real-world hook** before technical names.
-- Short sentences, plain language, no unnecessary jargon (explain any technical term the first time it appears).
-- Every lesson ends with **1 quick interactive check** and a 1-line offer to turn the topic into **`flashcards`** or a **`quiz`**.
+- Always tell a short, concrete story: **O cenário** → **O que quebra** → **A solução / conceito** → **Na prática**.
+- Keep paragraphs short (2–4 lines max).
+- End with **1 quick interactive check** and a 1-line offer to turn the topic into **`flashcards`** or a **`quiz`**.
