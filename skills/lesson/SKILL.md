@@ -19,9 +19,9 @@ Infer from the user's request (do not ask unnecessary questions unless the topic
 
 Whenever a visual genuinely helps understanding, include **one** clean, colorful visual:
 
-- Prefer a crisp, well-proportioned **inline SVG diagram** inside `diagramSvg` (flowcharts, side-by-side comparisons, timelines, layered boxes):
-  - Use a generous `viewBox` (e.g. `0 0 640 200`), rounded cards (`rx="12"`), subtle colored header/accent strips or tinted fills (distinct accent hues for each role: e.g. blue `#3b82f6`, purple `#8b5cf6`, emerald `#10b981`, amber `#f59e0b`), crisp arrowheads (`<marker>`), and labeled bidirectional arrows when data goes back and forth.
-  - Keep all SVG text `>= 12px` with high contrast against its box fill, and never cram long sentences into boxes (2–4 words per label).
+- Prefer a clean, **minimalist inline SVG diagram** inside `diagramSvg` (flowcharts, side-by-side comparisons, timelines):
+  - Use a generous `viewBox` (e.g. `0 0 640 160`), rounded boxes (`rx="10"`), transparent or subtle `var(--card)` fills, thin `1.25px` strokes, restrained accent colors (one subtle top line or dot per node: blue `#3b82f6`, violet `#8b5cf6`, emerald `#10b981`), and crisp labeled arrows (`<marker>`). Avoid heavy solid-color header bars or visual clutter.
+  - Keep all SVG text `>= 12px`, high contrast, and concise (2–4 words per label).
 - If the topic is better illustrated with a real image and the environment supports image generation (e.g. `generate_image`), you may generate an illustration and reference it via `imageSrc` (data URI or accessible artifact path).
 - If no visual adds real clarity, omit both `diagramSvg` and `imageSrc` so the layout stays clean.
 
