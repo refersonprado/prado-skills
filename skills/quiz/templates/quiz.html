@@ -224,10 +224,45 @@
       updateHeader();
     }
 
+    function buildHistoryText() {
+      const payload = {
+        skill: "quiz",
+        date: new Date().toISOString().slice(0, 10),
+        subject: quizSubject,
+        topic: quizTopic,
+        level: quizLevel,
+        score: deck.filter(q => q.isCorrect === true).length,
+        total: deck.length,
+        items: deck.map(q => ({
+          item: q.item || q.word || q.reviewTag || q.prompt,
+          result: q.isCorrect ? "correct" : "review"
+        }))
+      };
+      return `Registre no meu study-history:\n${JSON.stringify(payload)}`;
+    }
+
+    async function copyHistory(isAuto = false) {
+      const text = buildHistoryText();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyFeedback.textContent = isAuto
+          ? "✓ Copiado automaticamente! Cole no chat para salvar no study-history.json."
+          : "✓ Copiado! Cole no chat para atualizar seu study-history.json.";
+        document.getElementById("copyHistoryBtn").textContent = "Copiar novamente";
+        copyFeedback.classList.remove("hidden");
+      } catch {
+        if (!isAuto) {
+          copyFeedback.textContent = text;
+          copyFeedback.classList.remove("hidden");
+        }
+      }
+    }
+
     function showSummary() {
       quizView.classList.add("hidden");
       summaryView.classList.remove("hidden");
       copyFeedback.classList.add("hidden");
+      document.getElementById("copyHistoryBtn").textContent = "Copiar p/ histórico";
       renderSegments();
 
       const total = deck.length;
@@ -252,7 +287,7 @@
           row.innerHTML = `<span class="text-[var(--foreground)] font-medium">✓ ${q.reviewTag || q.item || q.prompt}</span><span class="text-[var(--muted-foreground)]">${q.type || ""}</span>`;
           list.appendChild(row);
         });
-        tip.textContent = "Próximo passo: clique em \"Copiar p/ histórico\" para registrar sua pontuação ou suba o nível no próximo quiz.";
+        tip.textContent = "Próximo passo: cole no chat para salvar sua pontuação no histórico ou suba o nível no próximo quiz.";
       } else {
         document.getElementById("summaryTitle").textContent = `Você acertou ${correct} de ${total}`;
         document.getElementById("summarySubtitle").textContent = "Veja abaixo onde vale focar para melhorar:";
@@ -264,8 +299,10 @@
           row.innerHTML = `<div class="font-medium text-[var(--foreground)]">↻ ${q.reviewTag || q.item || q.prompt}</div><div class="text-[var(--muted-foreground)]">Resposta certa: <span class="text-[var(--foreground)]">${q.options[q.correct]}</span></div>`;
           list.appendChild(row);
         });
-        tip.textContent = "Dica: clique em \"Refazer erros\" para fixar só as que você errou, ou copie o resultado para o seu histórico.";
+        tip.textContent = "Dica: clique em \"Refazer erros\" para fixar só as que você errou, ou cole o resultado no chat.";
       }
+
+      copyHistory(true);
     }
 
     speakBtn.addEventListener("click", () => speak(deck[index].speakText));
@@ -282,29 +319,7 @@
       renderQuestion();
     });
 
-    document.getElementById("copyHistoryBtn").addEventListener("click", async () => {
-      const payload = {
-        skill: "quiz",
-        date: new Date().toISOString().slice(0, 10),
-        subject: quizSubject,
-        topic: quizTopic,
-        level: quizLevel,
-        score: deck.filter(q => q.isCorrect === true).length,
-        total: deck.length,
-        items: deck.map(q => ({
-          item: q.item || q.word || q.reviewTag || q.prompt,
-          result: q.isCorrect ? "correct" : "review"
-        }))
-      };
-      const text = `Registre no meu study-history:\n${JSON.stringify(payload)}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu study-history.json.";
-      } catch {
-        copyFeedback.textContent = text;
-      }
-      copyFeedback.classList.remove("hidden");
-    });
+    document.getElementById("copyHistoryBtn").addEventListener("click", () => copyHistory(false));
 
     function restartAll() {
       deck = allQuestions.map(q => ({ ...q, answer: null, isCorrect: null }));

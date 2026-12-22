@@ -261,10 +261,47 @@
       });
     }
 
+    function buildHistoryText() {
+      const payload = {
+        skill: "flashcards",
+        date: new Date().toISOString().slice(0, 10),
+        subject: deckSubject,
+        topic: deckTopic,
+        level: deckLevel,
+        score: activeDeck.filter(c => c.status === "know").length,
+        total: activeDeck.length,
+        items: activeDeck.map(c => ({
+          item: c.front,
+          detail: c.back,
+          example: c.example,
+          result: c.status === "know" ? "know" : "review"
+        }))
+      };
+      return `Registre no meu study-history:\n${JSON.stringify(payload)}`;
+    }
+
+    async function copyHistory(isAuto = false) {
+      const text = buildHistoryText();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyFeedback.textContent = isAuto
+          ? "✓ Copiado automaticamente! Cole no chat para salvar no study-history.json."
+          : "✓ Copiado! Cole no chat para atualizar seu study-history.json.";
+        document.getElementById("copyHistoryBtn").textContent = "Copiar novamente";
+        copyFeedback.classList.remove("hidden");
+      } catch {
+        if (!isAuto) {
+          copyFeedback.textContent = text;
+          copyFeedback.classList.remove("hidden");
+        }
+      }
+    }
+
     function showSummary() {
       studyView.classList.add("hidden");
       summaryView.classList.remove("hidden");
       copyFeedback.classList.add("hidden");
+      document.getElementById("copyHistoryBtn").textContent = "Copiar p/ histórico";
       renderDots();
 
       const total = activeDeck.length;
@@ -289,7 +326,7 @@
           row.innerHTML = `<span class="font-medium text-[var(--foreground)]">✓ ${c.front}</span><span class="text-[var(--muted-foreground)] text-right">${c.back}</span>`;
           list.appendChild(row);
         });
-        tip.textContent = "Próximo passo: clique em \"Copiar p/ histórico\" para registrar sua evolução ou teste esse conteúdo em um quiz.";
+        tip.textContent = "Próximo passo: cole no chat para salvar sua evolução no histórico ou teste esse conteúdo em um quiz.";
       } else {
         document.getElementById("summaryTitle").textContent = `Rodada concluída — ${toReview.length} para revisar`;
         document.getElementById("summarySubtitle").textContent = "Foque nos itens em destaque abaixo para fixar melhor.";
@@ -303,6 +340,8 @@
         });
         tip.textContent = "Clique em \"Revisar pendentes\" para estudar só os cards que você ainda precisa fixar.";
       }
+
+      copyHistory(true);
     }
 
     function render() {
@@ -401,31 +440,7 @@
       render();
     });
 
-    document.getElementById("copyHistoryBtn").addEventListener("click", async () => {
-      const payload = {
-        skill: "flashcards",
-        date: new Date().toISOString().slice(0, 10),
-        subject: deckSubject,
-        topic: deckTopic,
-        level: deckLevel,
-        score: activeDeck.filter(c => c.status === "know").length,
-        total: activeDeck.length,
-        items: activeDeck.map(c => ({
-          item: c.front,
-          detail: c.back,
-          example: c.example,
-          result: c.status === "know" ? "know" : "review"
-        }))
-      };
-      const text = `Registre no meu study-history:\n${JSON.stringify(payload)}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu study-history.json.";
-      } catch {
-        copyFeedback.textContent = text;
-      }
-      copyFeedback.classList.remove("hidden");
-    });
+    document.getElementById("copyHistoryBtn").addEventListener("click", () => copyHistory(false));
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const lines = allCards.map(c => {
