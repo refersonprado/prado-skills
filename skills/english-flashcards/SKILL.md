@@ -15,13 +15,7 @@ Infer from the user's request (do not ask unnecessary questions unless the input
 - **Level (CEFR)**: `A1`, `A2`, `B1`, `B2`, or `C1`. Default to `B1` if not specified.
 - **Count**: default to `10` cards when a topic is given; when the user provides a word list, make one card per item.
 - **Output mode**:
-  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` deck with:
-    - 3D flip animation, next/previous navigation, shuffle, and keyboard shortcuts (`Space` to flip, arrows to navigate).
-    - **Visual status dots** showing every card's state at a glance (unanswered / `Acertei` / `Revisar`), clickable to jump to any card, plus a status badge on the active card.
-    - **Native English audio**: select the best available `en-US`/`en-GB` voice from `speechSynthesis.getVoices()` (prioritizing `natural`/`neural`/`enhanced`/`Google US English` voices). Never block playback if no matching voice is listed — fall back to `utterance.lang = "en-US"` with a subtle inline note, and call `speechSynthesis.resume()` with a short delay after `cancel()`. Allow listening to both the word and the example sentence.
-    - **Completion summary screen**: once every card in the round is marked, automatically show the score (`X / N`), a celebratory message if 100%, specific improvement tips per card marked **Revisar** (or next-step practice tips if 100%), a **"Revisar pendentes (X)"** button that starts a focused round with *only* those cards, and a **"Recomeçar deck completo"** button.
-    - One-click **Anki `.tsv` download** button.
-    - Clean, responsive layout compatible with both light and dark themes.
+  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: **always** start from [templates/deck.html](templates/deck.html) and replace only `__DECK_JSON__` with `{ title, level, topic, cards: [{ word, pos, ipa, meaning, example, translation, note, tip, tags }] }`. Do not redesign the layout from scratch so every deck keeps the exact same UI, thin progress segments, native English voice picker, review queue, summary screen, **Copiar p/ histórico** button, and Anki `.tsv` export.
   - **Markdown fallback**: if the user explicitly asks for plain text/Markdown or the environment does not support HTML artifacts, render the cards cleanly in chat.
   - **Anki `.tsv` export**: whenever the user requests Anki/TSV/CSV, also write a UTF-8 `.tsv` file (3 columns: `Front`, `Back` with `<br>`, `Tags`).
 

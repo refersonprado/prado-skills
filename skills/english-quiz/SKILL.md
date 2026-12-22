@@ -20,7 +20,7 @@ Infer from the user's request without unnecessary setup questions:
   - Translate PT-BR → EN
   - Spot and fix the error
 - **Output mode**:
-  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: create a self-contained `.html` quiz app showing one question at a time, progress bar, running score, instant color-coded feedback with a short PT-BR explanation (max 3 lines), more natural native phrasing when relevant, and a final summary screen showing score, missed questions, and a button to retry missed questions. Keep it clean, responsive, and compatible with both light and dark themes.
+  - **Interactive HTML artifact (default when the environment supports HTML/Generative UI artifacts)**: **always** start from [templates/quiz.html](templates/quiz.html) and replace only `__QUIZ_JSON__` with `{ title, level, topic, questions: [{ type, prompt, speakText, options, correct, explanation, natural, reviewTag, word }] }`. Do not redesign the layout from scratch so every quiz keeps the exact same UI, thin progress segments, native English voice button, instant PT-BR feedback, summary screen, retry-missed mode, and **Copiar p/ histórico** button.
   - **Chat fallback**: if the user asks for text-only/chat mode or the environment does not support HTML artifacts, run the quiz in chat asking **one question per turn**, waiting for the answer before explaining and showing the next question.
 
 ## Optional history integration (`english-history`)

@@ -44,10 +44,7 @@ Infer what the user wants from the request:
    - Sort **oldest `next_review` first** (most overdue first), then lowest accuracy.
    - Present the list clearly and offer to launch them directly with `english-flashcards` or `english-quiz`.
 3. **Progress dashboard** (e.g. "meu progresso", "histórico de inglês"):
-   - When the environment supports HTML/Generative UI artifacts, create a clean, responsive `.html` dashboard showing:
-     - Summary cards: **Para revisar hoje**, **Total estudado**, **Taxa de acerto**, **Ofensiva (dias)**
-     - Compact list of **Atrasados / Para hoje** (with days overdue badge)
-     - Recent **Sessões** log (`date`, `topic`, `score/total`)
+   - When the environment supports HTML/Generative UI artifacts, **always** start from [templates/dashboard.html](templates/dashboard.html) and replace only `__HISTORY_JSON__` with `{ today, streak, badge, items, sessions }`. Do not redesign the layout from scratch.
    - Fall back to a concise Markdown summary if HTML artifacts are unsupported or requested.
 
 ## Quality checks

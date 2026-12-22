@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3 min-w-0 max-w-2xl mx-auto">
+    <!-- Top compact bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="modeLabel" class="font-semibold text-[var(--foreground)]"></span>
+        <span id="counter" class="font-mono tabular-nums text-[var(--muted-foreground)]">1 / 1</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="scoreBadge" class="font-mono tabular-nums text-[var(--muted-foreground)]">Placar: 0</span>
+        <button id="restartTopBtn" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--card)] transition cursor-pointer">
+          Reiniciar
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin progress segments -->
+    <div id="segmentsBar" class="flex items-center gap-1.5" aria-label="Progresso do quiz"></div>
+
+    <!-- Quiz question view -->
+    <div id="quizView" class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <span id="qType" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+        <button id="speakBtn" type="button" class="hidden text-xs px-2 py-0.5 rounded-md border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 transition cursor-pointer" title="Ouvir frase em inglês">
+          🔊 Ouvir
+        </button>
+      </div>
+
+      <p id="qPrompt" class="text-sm sm:text-base font-medium leading-snug text-[var(--foreground)]"></p>
+
+      <div id="optionsContainer" class="grid grid-cols-1 gap-2"></div>
+
+      <div id="feedbackBox" class="hidden rounded-lg px-3 py-2 text-xs leading-relaxed border"></div>
+
+      <div class="flex items-center justify-end pt-0.5">
+        <button id="nextBtn" type="button" class="hidden px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Próxima pergunta →
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary view -->
+    <div id="summaryView" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <h2 id="summaryTitle" class="text-lg font-bold text-[var(--foreground)]"></h2>
+          <p id="summarySubtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <span id="summaryScore" class="font-mono text-sm font-bold px-2.5 py-1 rounded-lg border border-[var(--border)] text-[var(--foreground)] shrink-0"></span>
+      </div>
+
+      <div id="summaryList" class="space-y-1.5 text-xs"></div>
+
+      <div id="summaryTip" class="text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button id="retryMissedBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          Refazer erros
+        </button>
+        <button id="copyHistoryBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] transition cursor-pointer">
+          Copiar p/ histórico
+        </button>
+        <button id="restartBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--background)] transition cursor-pointer">
+          Refazer quiz completo
+        </button>
+      </div>
+      <div id="copyFeedback" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUIZ_DATA = __QUIZ_JSON__;
+
+    const quizTitle = QUIZ_DATA.title || "Quiz de Inglês";
+    const quizLevel = QUIZ_DATA.level || "B1";
+    const quizTopic = QUIZ_DATA.topic || quizTitle;
+    const allQuestions = (QUIZ_DATA.questions || []).map((q, i) => ({ ...q, id: i }));
+
+    let deck = allQuestions.map(q => ({ ...q, answer: null, isCorrect: null }));
+    let index = 0;
+    let isRetryMode = false;
+    let chosenVoice = null;
+
+    const modeLabel = document.getElementById("modeLabel");
+    const counter = document.getElementById("counter");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const segmentsBar = document.getElementById("segmentsBar");
+    const quizView = document.getElementById("quizView");
+    const summaryView = document.getElementById("summaryView");
+    const qType = document.getElementById("qType");
+    const speakBtn = document.getElementById("speakBtn");
+    const qPrompt = document.getElementById("qPrompt");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const copyFeedback = document.getElementById("copyFeedback");
+
+    function pickEnglishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
+      if (!enVoices.length) return null;
+      const score = (v) => {
+        const name = v.name.toLowerCase();
+        const lang = v.lang.toLowerCase();
+        let s = lang === "en-us" || lang === "en_us" ? 30 : lang === "en-gb" || lang === "en_gb" ? 20 : 10;
+        if (name.includes("natural") || name.includes("neural") || name.includes("enhanced") || name.includes("premium")) s += 50;
+        if (name.includes("google us english")) s += 45;
+        if (name.includes("samantha") || name.includes("ava") || name.includes("aria") || name.includes("jenny") || name.includes("guy")) s += 35;
+        return s;
+      };
+      enVoices.sort((a, b) => score(b) - score(a));
+      chosenVoice = enVoices[0];
+      return chosenVoice;
+    }
+
+    if ("speechSynthesis" in window) {
+      pickEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      const voice = chosenVoice || pickEnglishVoice();
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      else { u.lang = "en-US"; }
+      u.rate = 0.94;
+      setTimeout(() => window.speechSynthesis.speak(u), 50);
+    }
+
+    function renderSegments() {
+      segmentsBar.innerHTML = "";
+      deck.forEach((q, i) => {
+        const seg = document.createElement("div");
+        const isActive = i === index && summaryView.classList.contains("hidden");
+        const colorClass = q.isCorrect === true
+          ? "bg-[var(--success)]"
+          : q.isCorrect === false
+            ? "bg-[var(--error)]"
+            : isActive
+              ? "bg-[var(--primary)]"
+              : "bg-[var(--card-border)]";
+        seg.className = `h-1.5 flex-1 rounded-full transition-all duration-200 ${colorClass} ${isActive ? "opacity-100" : "opacity-65"}`;
+        segmentsBar.appendChild(seg);
+      });
+    }
+
+    function updateHeader() {
+      const score = deck.filter(q => q.isCorrect === true).length;
+      modeLabel.textContent = isRetryMode ? "Revisando erros" : quizTitle;
+      counter.textContent = `${index + 1} / ${deck.length}`;
+      scoreBadge.textContent = `Placar: ${score}/${deck.length}`;
+      renderSegments();
+    }
+
+    function renderQuestion() {
+      const q = deck[index];
+      quizView.classList.remove("hidden");
+      summaryView.classList.add("hidden");
+      copyFeedback.classList.add("hidden");
+      qType.textContent = q.type;
+      qPrompt.textContent = q.prompt;
+      speakBtn.classList.toggle("hidden", !q.speakText);
+      feedbackBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      optionsContainer.innerHTML = "";
+
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] text-sm text-[var(--foreground)] hover:bg-[var(--background)] transition cursor-pointer flex items-center gap-2.5";
+        btn.innerHTML = `<span class="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${letters[i]}</span><span class="min-w-0">${opt}</span>`;
+        btn.addEventListener("click", () => selectOption(i));
+        optionsContainer.appendChild(btn);
+      });
+
+      updateHeader();
+    }
+
+    function selectOption(chosen) {
+      const q = deck[index];
+      if (q.answer !== null) return;
+      q.answer = chosen;
+      q.isCorrect = chosen === q.correct;
+
+      const buttons = optionsContainer.querySelectorAll("button");
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        btn.classList.remove("cursor-pointer", "hover:bg-[var(--background)]");
+        btn.classList.add("cursor-default");
+        if (i === q.correct) btn.classList.add("border-[var(--success)]", "bg-[var(--background)]");
+        else if (i === chosen && !q.isCorrect) btn.classList.add("border-[var(--error)]", "bg-[var(--background)]");
+        else btn.classList.add("opacity-55");
+      });
+
+      feedbackBox.className = `rounded-lg px-3 py-2 text-xs leading-relaxed border ${
+        q.isCorrect
+          ? "border-[var(--success)] bg-[var(--background)] text-[var(--foreground)]"
+          : "border-[var(--error)] bg-[var(--background)] text-[var(--foreground)]"
+      }`;
+      feedbackBox.innerHTML = `
+        <div class="font-semibold mb-0.5">${q.isCorrect ? "✓ Correto!" : "✕ Não foi dessa vez"}</div>
+        <div>${q.explanation}</div>
+        ${q.natural ? `<div class="mt-1 text-[var(--muted-foreground)]">Exemplo natural: <span class="italic text-[var(--foreground)]">${q.natural}</span></div>` : ""}
+      `;
+      feedbackBox.classList.remove("hidden");
+
+      nextBtn.textContent = index === deck.length - 1 ? "Ver resultado →" : "Próxima pergunta →";
+      nextBtn.classList.remove("hidden");
+      updateHeader();
+    }
+
+    function showSummary() {
+      quizView.classList.add("hidden");
+      summaryView.classList.remove("hidden");
+      copyFeedback.classList.add("hidden");
+      renderSegments();
+
+      const total = deck.length;
+      const correct = deck.filter(q => q.isCorrect === true).length;
+      const missed = deck.filter(q => q.isCorrect === false);
+
+      document.getElementById("summaryScore").textContent = `${correct} / ${total}`;
+      const list = document.getElementById("summaryList");
+      const tip = document.getElementById("summaryTip");
+      const retryBtn = document.getElementById("retryMissedBtn");
+      list.innerHTML = "";
+
+      if (missed.length === 0) {
+        document.getElementById("summaryTitle").textContent = "Perfeito! Você gabaritou 🎉";
+        document.getElementById("summarySubtitle").textContent = isRetryMode
+          ? "Todos os erros foram corrigidos!"
+          : `Ótimo domínio deste quiz (${quizLevel}).`;
+        retryBtn.classList.add("hidden");
+        deck.forEach(q => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]";
+          row.innerHTML = `<span class="text-[var(--foreground)] font-medium">✓ ${q.reviewTag || q.prompt}</span><span class="text-[var(--muted-foreground)]">${q.type}</span>`;
+          list.appendChild(row);
+        });
+        tip.textContent = "Próximo passo: clique em \"Copiar p/ histórico\" para registrar sua pontuação ou suba o nível no próximo quiz.";
+      } else {
+        document.getElementById("summaryTitle").textContent = `Você acertou ${correct} de ${total}`;
+        document.getElementById("summarySubtitle").textContent = "Veja abaixo onde vale focar para melhorar:";
+        retryBtn.textContent = `Refazer erros (${missed.length})`;
+        retryBtn.classList.remove("hidden");
+        missed.forEach(q => {
+          const row = document.createElement("div");
+          row.className = "px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--warning)] space-y-0.5";
+          row.innerHTML = `<div class="font-medium text-[var(--foreground)]">↻ ${q.reviewTag || q.prompt}</div><div class="text-[var(--muted-foreground)]">Resposta certa: <span class="text-[var(--foreground)]">${q.options[q.correct]}</span></div>`;
+          list.appendChild(row);
+        });
+        tip.textContent = "Dica: clique em \"Refazer erros\" para fixar só as que você errou, ou copie o resultado para o seu histórico.";
+      }
+    }
+
+    speakBtn.addEventListener("click", () => speak(deck[index].speakText));
+
+    nextBtn.addEventListener("click", () => {
+      if (index < deck.length - 1) { index++; renderQuestion(); }
+      else { showSummary(); }
+    });
+
+    document.getElementById("retryMissedBtn").addEventListener("click", () => {
+      deck = deck.filter(q => q.isCorrect === false).map(q => ({ ...q, answer: null, isCorrect: null }));
+      isRetryMode = true;
+      index = 0;
+      renderQuestion();
+    });
+
+    document.getElementById("copyHistoryBtn").addEventListener("click", async () => {
+      const payload = {
+        skill: "english-quiz",
+        date: new Date().toISOString().slice(0, 10),
+        topic: quizTopic,
+        level: quizLevel,
+        score: deck.filter(q => q.isCorrect === true).length,
+        total: deck.length,
+        items: deck.map(q => ({
+          word: q.word || q.reviewTag || q.prompt,
+          result: q.isCorrect ? "correct" : "review"
+        }))
+      };
+      const text = `Registre no meu english-history:\n${JSON.stringify(payload)}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu english-history.json.";
+      } catch {
+        copyFeedback.textContent = text;
+      }
+      copyFeedback.classList.remove("hidden");
+    });
+
+    function restartAll() {
+      deck = allQuestions.map(q => ({ ...q, answer: null, isCorrect: null }));
+      isRetryMode = false;
+      index = 0;
+      renderQuestion();
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", restartAll);
+    document.getElementById("restartTopBtn").addEventListener("click", restartAll);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
