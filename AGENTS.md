@@ -7,9 +7,16 @@ scripts/install.sh                 # install every skill in skills/
 scripts/install.sh <name> [...]    # or only specific skills
 ```
 
+On Windows PowerShell:
+
+```powershell
+.\scripts\install.ps1              # install every skill in skills/
+.\scripts\install.ps1 <name> [...] # or only specific skills
+```
+
 - If the user didn't say which skills they want, ask them (or list what is available in `skills/`).
-- By default, `scripts/install.sh` copies each skill to `~/.claude/skills/<name>`.
-- If the user uses a different agent or wants project-local installation, set `SKILLS_DIR` (for example: `SKILLS_DIR=.agent/skills scripts/install.sh` or `SKILLS_DIR=~/.agents/skills scripts/install.sh`).
+- By default, the installers copy each skill to `~/.claude/skills/<name>`.
+- If the user uses a different agent or wants project-local installation, set `SKILLS_DIR` (or pass `-SkillsDir` in PowerShell), e.g. `SKILLS_DIR=.agent/skills scripts/install.sh` or `.\scripts\install.ps1 -SkillsDir .agent\skills`.
 - Check each skill's `README.md` before installing to see if it has any prerequisites. Do not install system packages without asking.
 - After installing, tell the user which skills were installed and show the example prompt from each skill's `README.md`.
 

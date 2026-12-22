@@ -24,7 +24,7 @@ A pasta de cada skill tem seu próprio `README.md` com exemplos, formato e instr
 
 ## Como instalar
 
-### Pelo terminal
+### Linux / macOS / WSL (Bash)
 
 ```sh
 git clone https://github.com/refersonprado/prado-skills.git && cd prado-skills
@@ -32,13 +32,25 @@ scripts/install.sh              # instala todas as skills
 scripts/install.sh flashcards   # ou apenas as que você quiser
 ```
 
-Por padrão, as skills são copiadas para `~/.claude/skills` (ou o diretório definido em `SKILLS_DIR`).
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/refersonprado/prado-skills.git; cd prado-skills
+.\scripts\install.ps1              # instala todas as skills
+.\scripts\install.ps1 flashcards   # ou apenas as que você quiser
+```
+
+Por padrão, as skills são copiadas para `~/.claude/skills` (ou o diretório definido em `SKILLS_DIR` / `-SkillsDir`).
 
 Exemplos para outros agentes:
 
 ```sh
 SKILLS_DIR=~/.agents/skills scripts/install.sh
-SKILLS_DIR=.agent/skills scripts/install.sh
+```
+
+```powershell
+.\scripts\install.ps1 -SkillsDir "$HOME\.agents\skills"
+.\scripts\install.ps1 -SkillsDir .agent\skills
 ```
 
 ### Pedindo para o seu agente de IA
@@ -57,7 +69,8 @@ prado-skills/
 │       ├── README.md    # Uso e exemplos para humanos
 │       └── templates/   # Layouts HTML fixos (quando aplicável)
 ├── scripts/
-│   └── install.sh       # Instalador (todas ou seletivo)
+│   ├── install.sh       # Instalador (Linux / macOS / WSL)
+│   └── install.ps1      # Instalador (Windows PowerShell)
 ├── AGENTS.md            # Guia de instalação e manutenção para agentes
 ├── CONTRIBUTING.md      # Como criar uma nova skill
 ├── README.md            # Documentação em inglês
