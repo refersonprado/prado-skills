@@ -1,0 +1,44 @@
+name: Validate skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check install.sh syntax and execution
+        run: |
+          bash -n scripts/install.sh
+          SKILLS_DIR=/tmp/ci-skills bash scripts/install.sh
+          ls -1 /tmp/ci-skills
+
+      - name: Validate skill folders and frontmatter
+        run: |
+          set -euo pipefail
+          for dir in skills/*/; do
+            [ -d "$dir" ] || continue
+            skill="$(basename "$dir")"
+            [ -f "$dir/SKILL.md" ] || { echo "Missing $dir/SKILL.md"; exit 1; }
+            [ -f "$dir/README.md" ] || { echo "Missing $dir/README.md"; exit 1; }
+            head -n 20 "$dir/SKILL.md" | grep -q "^name: $skill$" || { echo "Invalid or mismatched name in $dir/SKILL.md"; exit 1; }
+            head -n 20 "$dir/SKILL.md" | grep -q "^description: " || { echo "Missing description in $dir/SKILL.md"; exit 1; }
+            echo "OK: $skill"
+          done
+
+      - name: Validate HTML template placeholders
+        run: |
+          set -euo pipefail
+          check_placeholder() {
+            grep -q "$2" "$1" || { echo "Missing placeholder $2 in $1"; exit 1; }
+            echo "OK: $1 ($2)"
+          }
+          check_placeholder skills/flashcards/templates/deck.html __DECK_JSON__
+          check_placeholder skills/quiz/templates/quiz.html __QUIZ_JSON__
+          check_placeholder skills/study-history/templates/dashboard.html __HISTORY_JSON__
+          check_placeholder skills/lesson/templates/lesson.html __LESSON_JSON__
