@@ -3,8 +3,8 @@
 # Safe to re-run.
 #
 # Usage:
-#   scripts/install.sh                         # install all skills
-#   scripts/install.sh english-flashcards      # install specific skills
+#   scripts/install.sh                  # install all skills
+#   scripts/install.sh flashcards quiz  # install specific skills
 #   SKILLS_DIR=.agent/skills scripts/install.sh
 
 set -euo pipefail

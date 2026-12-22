@@ -48,16 +48,16 @@
           <div class="card-face absolute inset-0 rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span id="frontPos" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+                <span id="frontCategory" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]"></span>
                 <span id="statusBadge" class="hidden text-xs px-2 py-0.5 rounded-full font-medium"></span>
               </div>
-              <button id="speakBtn" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 transition cursor-pointer shrink-0" title="Ouvir pronúncia em inglês">
+              <button id="speakBtn" type="button" class="hidden text-xs px-2 py-1 rounded-md border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 transition cursor-pointer shrink-0" title="Ouvir pronúncia">
                 🔊 Ouvir
               </button>
             </div>
             <div class="text-center py-2">
-              <div id="frontWord" class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]"></div>
-              <div id="frontIpa" class="mt-1.5 text-xs font-mono text-[var(--muted-foreground)]"></div>
+              <div id="frontText" class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--foreground)]"></div>
+              <div id="frontIpa" class="hidden mt-1.5 text-xs font-mono text-[var(--muted-foreground)]"></div>
               <div id="voiceWarn" class="hidden mt-1 text-xs text-[var(--warning)]"></div>
             </div>
             <div class="text-center text-xs text-[var(--muted-foreground)]">
@@ -68,19 +68,19 @@
           <!-- Back -->
           <div class="card-face card-back absolute inset-0 rounded-xl bg-[var(--card)] border border-[var(--primary)] p-5 flex flex-col justify-between gap-2">
             <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
-              <span id="backWord" class="font-semibold text-sm text-[var(--foreground)]"></span>
-              <span id="backMeaning" class="text-sm font-medium text-[var(--primary)]"></span>
+              <span id="backFront" class="font-semibold text-sm text-[var(--foreground)] truncate"></span>
+              <span id="backText" class="text-sm font-medium text-[var(--primary)] text-right"></span>
             </div>
-            <div class="space-y-1 text-sm leading-snug">
+            <div id="exampleWrap" class="space-y-1 text-sm leading-snug">
               <div class="flex items-start justify-between gap-2">
                 <p id="backExample" class="text-[var(--foreground)] italic"></p>
-                <button id="speakExBtn" type="button" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer shrink-0" title="Ouvir frase de exemplo">
+                <button id="speakExBtn" type="button" class="hidden text-xs px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer shrink-0" title="Ouvir exemplo">
                   🔊
                 </button>
               </div>
-              <p id="backTranslation" class="text-xs text-[var(--muted-foreground)]"></p>
+              <p id="backTranslation" class="hidden text-xs text-[var(--muted-foreground)]"></p>
             </div>
-            <div id="backNote" class="text-xs px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
+            <div id="backNote" class="hidden text-xs px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
           </div>
         </div>
       </div>
@@ -129,17 +129,31 @@
           Recomeçar deck completo
         </button>
       </div>
-      <div id="copyFeedback" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+      <div id="copyFeedback" class="hidden text-xs text-[var(--muted-foreground)] break-all"></div>
     </div>
   </div>
 
   <script>
     const DECK_DATA = __DECK_JSON__;
 
-    const deckTitle = DECK_DATA.title || "English Flashcards";
-    const deckLevel = DECK_DATA.level || "B1";
+    const deckTitle = DECK_DATA.title || "Flashcards";
+    const deckSubject = DECK_DATA.subject || "general";
+    const deckLevel = DECK_DATA.level || "";
     const deckTopic = DECK_DATA.topic || deckTitle;
-    const allCards = (DECK_DATA.cards || []).map((c, i) => ({ ...c, id: i }));
+    const deckLang = DECK_DATA.lang || null;
+
+    const allCards = (DECK_DATA.cards || []).map((c, i) => ({
+      id: i,
+      front: c.front || c.word || "",
+      category: c.category || c.pos || "",
+      ipa: c.ipa || "",
+      back: c.back || c.meaning || "",
+      example: c.example || "",
+      translation: c.translation || "",
+      note: c.note || "",
+      tip: c.tip || "",
+      tags: c.tags || `${deckSubject}${deckLevel ? " " + deckLevel.toLowerCase() : ""}`
+    }));
 
     let activeDeck = allCards.map(c => ({ ...c, status: null }));
     let isReviewRound = false;
@@ -155,42 +169,47 @@
     const cardInner = document.getElementById("cardInner");
     const statusBadge = document.getElementById("statusBadge");
     const voiceWarn = document.getElementById("voiceWarn");
-    const frontPos = document.getElementById("frontPos");
-    const frontWord = document.getElementById("frontWord");
+    const speakBtn = document.getElementById("speakBtn");
+    const speakExBtn = document.getElementById("speakExBtn");
+    const frontCategory = document.getElementById("frontCategory");
+    const frontText = document.getElementById("frontText");
     const frontIpa = document.getElementById("frontIpa");
-    const backWord = document.getElementById("backWord");
-    const backMeaning = document.getElementById("backMeaning");
+    const backFront = document.getElementById("backFront");
+    const backText = document.getElementById("backText");
+    const exampleWrap = document.getElementById("exampleWrap");
     const backExample = document.getElementById("backExample");
     const backTranslation = document.getElementById("backTranslation");
     const backNote = document.getElementById("backNote");
     const copyFeedback = document.getElementById("copyFeedback");
 
-    function pickEnglishVoice() {
-      if (!("speechSynthesis" in window)) return null;
+    function pickVoice(targetLang) {
+      if (!targetLang || !("speechSynthesis" in window)) return null;
+      const prefix = targetLang.split(/[-_]/)[0].toLowerCase();
       const voices = window.speechSynthesis.getVoices();
-      const enVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
-      if (!enVoices.length) return null;
+      const matches = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+      if (!matches.length) return null;
+      const exact = targetLang.toLowerCase().replace("_", "-");
       const score = (v) => {
         const name = v.name.toLowerCase();
-        const lang = v.lang.toLowerCase();
-        let s = lang === "en-us" || lang === "en_us" ? 30 : lang === "en-gb" || lang === "en_gb" ? 20 : 10;
+        const vl = v.lang.toLowerCase().replace("_", "-");
+        let s = vl === exact ? 35 : 15;
         if (name.includes("natural") || name.includes("neural") || name.includes("enhanced") || name.includes("premium")) s += 50;
-        if (name.includes("google us english")) s += 45;
-        if (name.includes("samantha") || name.includes("ava") || name.includes("aria") || name.includes("jenny") || name.includes("guy")) s += 35;
+        if (name.includes("google")) s += 35;
         if (v.localService === false) s += 10;
         return s;
       };
-      enVoices.sort((a, b) => score(b) - score(a));
-      chosenVoice = enVoices[0];
+      matches.sort((a, b) => score(b) - score(a));
+      chosenVoice = matches[0];
       return chosenVoice;
     }
 
-    if ("speechSynthesis" in window) {
-      pickEnglishVoice();
-      window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+    if (deckLang && "speechSynthesis" in window) {
+      pickVoice(deckLang);
+      window.speechSynthesis.onvoiceschanged = () => pickVoice(deckLang);
     }
 
     function speakText(text) {
+      if (!deckLang) return;
       voiceWarn.classList.add("hidden");
       if (!("speechSynthesis" in window)) {
         voiceWarn.textContent = "Áudio não suportado neste ambiente.";
@@ -198,16 +217,14 @@
         return;
       }
       const allVoices = window.speechSynthesis.getVoices();
-      const voice = chosenVoice || pickEnglishVoice();
+      const voice = chosenVoice || pickVoice(deckLang);
       window.speechSynthesis.cancel();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(text);
-      if (voice) {
-        u.voice = voice;
-        u.lang = voice.lang;
-      } else {
-        u.lang = "en-US";
-        voiceWarn.textContent = `Voz en-US nativa não encontrada (${allVoices.length} vozes disponíveis).`;
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      else {
+        u.lang = deckLang;
+        voiceWarn.textContent = `Voz nativa ${deckLang} não encontrada (${allVoices.length} vozes disponíveis).`;
         voiceWarn.classList.remove("hidden");
       }
       u.onerror = (ev) => {
@@ -224,7 +241,7 @@
       activeDeck.forEach((c, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.title = `${c.word}${c.status === "know" ? " (Acertei)" : c.status === "review" ? " (Revisar)" : ""}`;
+        btn.title = `${c.front}${c.status === "know" ? " (Acertei)" : c.status === "review" ? " (Revisar)" : ""}`;
         const isActive = i === index && summaryView.classList.contains("hidden");
         const colorClass = c.status === "know"
           ? "bg-[var(--success)]"
@@ -264,15 +281,15 @@
         document.getElementById("summaryTitle").textContent = "Você acertou todos! 🎉";
         document.getElementById("summarySubtitle").textContent = isReviewRound
           ? "Zero pendências na sua fila de revisão."
-          : `Excelente domínio deste deck (${deckLevel}).`;
+          : `Excelente domínio deste deck${deckLevel ? ` (${deckLevel})` : ""}.`;
         retryBtn.classList.add("hidden");
         known.forEach(c => {
           const row = document.createElement("div");
           row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]";
-          row.innerHTML = `<span class="font-medium text-[var(--foreground)]">✓ ${c.word}</span><span class="text-[var(--muted-foreground)]">${c.meaning}</span>`;
+          row.innerHTML = `<span class="font-medium text-[var(--foreground)]">✓ ${c.front}</span><span class="text-[var(--muted-foreground)] text-right">${c.back}</span>`;
           list.appendChild(row);
         });
-        tip.textContent = "Próximo passo: tente usar essas expressões em frases próprias ou clique em \"Copiar p/ histórico\" para registrar sua evolução.";
+        tip.textContent = "Próximo passo: clique em \"Copiar p/ histórico\" para registrar sua evolução ou teste esse conteúdo em um quiz.";
       } else {
         document.getElementById("summaryTitle").textContent = `Rodada concluída — ${toReview.length} para revisar`;
         document.getElementById("summarySubtitle").textContent = "Foque nos itens em destaque abaixo para fixar melhor.";
@@ -281,7 +298,7 @@
         toReview.forEach(c => {
           const row = document.createElement("div");
           row.className = "px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--warning)] space-y-0.5";
-          row.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-medium text-[var(--foreground)]">↻ ${c.word}</span><span class="text-[var(--muted-foreground)]">${c.meaning}</span></div>${c.tip ? `<div class="text-[var(--muted-foreground)]">${c.tip}</div>` : ""}`;
+          row.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-medium text-[var(--foreground)]">↻ ${c.front}</span><span class="text-[var(--muted-foreground)] text-right">${c.back}</span></div>${c.tip ? `<div class="text-[var(--muted-foreground)]">${c.tip}</div>` : ""}`;
           list.appendChild(row);
         });
         tip.textContent = "Clique em \"Revisar pendentes\" para estudar só os cards que você ainda precisa fixar.";
@@ -293,14 +310,21 @@
       cardInner.classList.remove("flipped");
       voiceWarn.classList.add("hidden");
       modeLabel.textContent = isReviewRound ? "Revisando pendentes" : deckTitle;
-      frontPos.textContent = card.pos || "expression";
-      frontWord.textContent = card.word;
-      frontIpa.textContent = card.ipa || "";
-      backWord.textContent = card.word;
-      backMeaning.textContent = card.meaning;
-      backExample.textContent = card.example || "";
-      backTranslation.textContent = card.translation || "";
-      backNote.textContent = card.note || "";
+
+      frontCategory.textContent = card.category || deckSubject;
+      frontText.textContent = card.front;
+      frontIpa.textContent = card.ipa;
+      frontIpa.classList.toggle("hidden", !card.ipa);
+      speakBtn.classList.toggle("hidden", !deckLang);
+
+      backFront.textContent = card.front;
+      backText.textContent = card.back;
+      exampleWrap.classList.toggle("hidden", !card.example);
+      backExample.textContent = card.example;
+      speakExBtn.classList.toggle("hidden", !deckLang || !card.example);
+      backTranslation.textContent = card.translation;
+      backTranslation.classList.toggle("hidden", !card.translation);
+      backNote.textContent = card.note;
       backNote.classList.toggle("hidden", !card.note);
 
       if (card.status === "know") {
@@ -341,14 +365,8 @@
     cardInner.addEventListener("keydown", (e) => {
       if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); flip(); }
     });
-    document.getElementById("speakBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      speakText(activeDeck[index].word);
-    });
-    document.getElementById("speakExBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      speakText(activeDeck[index].example || activeDeck[index].word);
-    });
+    speakBtn.addEventListener("click", (e) => { e.stopPropagation(); speakText(activeDeck[index].front); });
+    speakExBtn.addEventListener("click", (e) => { e.stopPropagation(); speakText(activeDeck[index].example || activeDeck[index].front); });
     document.getElementById("prevBtn").addEventListener("click", prev);
     document.getElementById("nextBtn").addEventListener("click", next);
     document.getElementById("knowBtn").addEventListener("click", () => mark("know"));
@@ -385,24 +403,24 @@
 
     document.getElementById("copyHistoryBtn").addEventListener("click", async () => {
       const payload = {
-        skill: "english-flashcards",
+        skill: "flashcards",
         date: new Date().toISOString().slice(0, 10),
+        subject: deckSubject,
         topic: deckTopic,
         level: deckLevel,
         score: activeDeck.filter(c => c.status === "know").length,
         total: activeDeck.length,
         items: activeDeck.map(c => ({
-          word: c.word,
-          pos: c.pos || "",
-          meaning: c.meaning,
-          example: c.example || "",
+          item: c.front,
+          detail: c.back,
+          example: c.example,
           result: c.status === "know" ? "know" : "review"
         }))
       };
-      const text = `Registre no meu english-history:\n${JSON.stringify(payload)}`;
+      const text = `Registre no meu study-history:\n${JSON.stringify(payload)}`;
       try {
         await navigator.clipboard.writeText(text);
-        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu english-history.json.";
+        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu study-history.json.";
       } catch {
         copyFeedback.textContent = text;
       }
@@ -411,15 +429,20 @@
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const lines = allCards.map(c => {
-        const front = `${c.word}${c.pos ? ` (${c.pos})` : ""}`;
-        const back = `${c.meaning}<br><i>${c.example || ""}</i><br>${c.translation || ""}${c.ipa ? `<br><small>${c.ipa}</small>` : ""}`;
-        return `${front}\t${back}\t${c.tags || `english ${deckLevel.toLowerCase()}`}`;
+        const front = `${c.front}${c.category ? ` (${c.category})` : ""}`;
+        const backParts = [c.back];
+        if (c.example) backParts.push(`<i>${c.example}</i>`);
+        if (c.translation) backParts.push(c.translation);
+        if (c.ipa) backParts.push(`<small>${c.ipa}</small>`);
+        if (c.note) backParts.push(`<small>${c.note}</small>`);
+        return `${front}\t${backParts.join("<br>")}\t${c.tags}`;
       });
       const blob = new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `english-flashcards-${deckLevel.toLowerCase()}.tsv`;
+      const slug = deckSubject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "deck";
+      a.download = `flashcards-${slug}.tsv`;
       a.click();
       URL.revokeObjectURL(url);
     });

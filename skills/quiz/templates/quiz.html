@@ -28,7 +28,7 @@
     <div id="quizView" class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 sm:p-5 space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <span id="qType" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]"></span>
-        <button id="speakBtn" type="button" class="hidden text-xs px-2 py-0.5 rounded-md border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 transition cursor-pointer" title="Ouvir frase em inglês">
+        <button id="speakBtn" type="button" class="hidden text-xs px-2 py-0.5 rounded-md border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 transition cursor-pointer" title="Ouvir frase">
           🔊 Ouvir
         </button>
       </div>
@@ -71,16 +71,18 @@
           Refazer quiz completo
         </button>
       </div>
-      <div id="copyFeedback" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+      <div id="copyFeedback" class="hidden text-xs text-[var(--muted-foreground)] break-all"></div>
     </div>
   </div>
 
   <script>
     const QUIZ_DATA = __QUIZ_JSON__;
 
-    const quizTitle = QUIZ_DATA.title || "Quiz de Inglês";
-    const quizLevel = QUIZ_DATA.level || "B1";
+    const quizTitle = QUIZ_DATA.title || "Quiz";
+    const quizSubject = QUIZ_DATA.subject || "general";
+    const quizLevel = QUIZ_DATA.level || "";
     const quizTopic = QUIZ_DATA.topic || quizTitle;
+    const quizLang = QUIZ_DATA.lang || null;
     const allQuestions = (QUIZ_DATA.questions || []).map((q, i) => ({ ...q, id: i }));
 
     let deck = allQuestions.map(q => ({ ...q, answer: null, isCorrect: null }));
@@ -102,38 +104,39 @@
     const nextBtn = document.getElementById("nextBtn");
     const copyFeedback = document.getElementById("copyFeedback");
 
-    function pickEnglishVoice() {
-      if (!("speechSynthesis" in window)) return null;
+    function pickVoice(targetLang) {
+      if (!targetLang || !("speechSynthesis" in window)) return null;
+      const prefix = targetLang.split(/[-_]/)[0].toLowerCase();
       const voices = window.speechSynthesis.getVoices();
-      const enVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
-      if (!enVoices.length) return null;
+      const matches = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+      if (!matches.length) return null;
+      const exact = targetLang.toLowerCase().replace("_", "-");
       const score = (v) => {
         const name = v.name.toLowerCase();
-        const lang = v.lang.toLowerCase();
-        let s = lang === "en-us" || lang === "en_us" ? 30 : lang === "en-gb" || lang === "en_gb" ? 20 : 10;
+        const vl = v.lang.toLowerCase().replace("_", "-");
+        let s = vl === exact ? 35 : 15;
         if (name.includes("natural") || name.includes("neural") || name.includes("enhanced") || name.includes("premium")) s += 50;
-        if (name.includes("google us english")) s += 45;
-        if (name.includes("samantha") || name.includes("ava") || name.includes("aria") || name.includes("jenny") || name.includes("guy")) s += 35;
+        if (name.includes("google")) s += 35;
         return s;
       };
-      enVoices.sort((a, b) => score(b) - score(a));
-      chosenVoice = enVoices[0];
+      matches.sort((a, b) => score(b) - score(a));
+      chosenVoice = matches[0];
       return chosenVoice;
     }
 
-    if ("speechSynthesis" in window) {
-      pickEnglishVoice();
-      window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+    if (quizLang && "speechSynthesis" in window) {
+      pickVoice(quizLang);
+      window.speechSynthesis.onvoiceschanged = () => pickVoice(quizLang);
     }
 
     function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      const voice = chosenVoice || pickEnglishVoice();
+      if (!quizLang || !("speechSynthesis" in window)) return;
+      const voice = chosenVoice || pickVoice(quizLang);
       window.speechSynthesis.cancel();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(text);
       if (voice) { u.voice = voice; u.lang = voice.lang; }
-      else { u.lang = "en-US"; }
+      else { u.lang = quizLang; }
       u.rate = 0.94;
       setTimeout(() => window.speechSynthesis.speak(u), 50);
     }
@@ -168,9 +171,9 @@
       quizView.classList.remove("hidden");
       summaryView.classList.add("hidden");
       copyFeedback.classList.add("hidden");
-      qType.textContent = q.type;
+      qType.textContent = q.type || quizSubject;
       qPrompt.textContent = q.prompt;
-      speakBtn.classList.toggle("hidden", !q.speakText);
+      speakBtn.classList.toggle("hidden", !quizLang || !q.speakText);
       feedbackBox.classList.add("hidden");
       nextBtn.classList.add("hidden");
       optionsContainer.innerHTML = "";
@@ -212,7 +215,7 @@
       feedbackBox.innerHTML = `
         <div class="font-semibold mb-0.5">${q.isCorrect ? "✓ Correto!" : "✕ Não foi dessa vez"}</div>
         <div>${q.explanation}</div>
-        ${q.natural ? `<div class="mt-1 text-[var(--muted-foreground)]">Exemplo natural: <span class="italic text-[var(--foreground)]">${q.natural}</span></div>` : ""}
+        ${q.natural ? `<div class="mt-1 text-[var(--muted-foreground)]">Exemplo: <span class="italic text-[var(--foreground)]">${q.natural}</span></div>` : ""}
       `;
       feedbackBox.classList.remove("hidden");
 
@@ -241,12 +244,12 @@
         document.getElementById("summaryTitle").textContent = "Perfeito! Você gabaritou 🎉";
         document.getElementById("summarySubtitle").textContent = isRetryMode
           ? "Todos os erros foram corrigidos!"
-          : `Ótimo domínio deste quiz (${quizLevel}).`;
+          : `Ótimo domínio deste quiz${quizLevel ? ` (${quizLevel})` : ""}.`;
         retryBtn.classList.add("hidden");
         deck.forEach(q => {
           const row = document.createElement("div");
           row.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]";
-          row.innerHTML = `<span class="text-[var(--foreground)] font-medium">✓ ${q.reviewTag || q.prompt}</span><span class="text-[var(--muted-foreground)]">${q.type}</span>`;
+          row.innerHTML = `<span class="text-[var(--foreground)] font-medium">✓ ${q.reviewTag || q.item || q.prompt}</span><span class="text-[var(--muted-foreground)]">${q.type || ""}</span>`;
           list.appendChild(row);
         });
         tip.textContent = "Próximo passo: clique em \"Copiar p/ histórico\" para registrar sua pontuação ou suba o nível no próximo quiz.";
@@ -258,7 +261,7 @@
         missed.forEach(q => {
           const row = document.createElement("div");
           row.className = "px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--warning)] space-y-0.5";
-          row.innerHTML = `<div class="font-medium text-[var(--foreground)]">↻ ${q.reviewTag || q.prompt}</div><div class="text-[var(--muted-foreground)]">Resposta certa: <span class="text-[var(--foreground)]">${q.options[q.correct]}</span></div>`;
+          row.innerHTML = `<div class="font-medium text-[var(--foreground)]">↻ ${q.reviewTag || q.item || q.prompt}</div><div class="text-[var(--muted-foreground)]">Resposta certa: <span class="text-[var(--foreground)]">${q.options[q.correct]}</span></div>`;
           list.appendChild(row);
         });
         tip.textContent = "Dica: clique em \"Refazer erros\" para fixar só as que você errou, ou copie o resultado para o seu histórico.";
@@ -281,21 +284,22 @@
 
     document.getElementById("copyHistoryBtn").addEventListener("click", async () => {
       const payload = {
-        skill: "english-quiz",
+        skill: "quiz",
         date: new Date().toISOString().slice(0, 10),
+        subject: quizSubject,
         topic: quizTopic,
         level: quizLevel,
         score: deck.filter(q => q.isCorrect === true).length,
         total: deck.length,
         items: deck.map(q => ({
-          word: q.word || q.reviewTag || q.prompt,
+          item: q.item || q.word || q.reviewTag || q.prompt,
           result: q.isCorrect ? "correct" : "review"
         }))
       };
-      const text = `Registre no meu english-history:\n${JSON.stringify(payload)}`;
+      const text = `Registre no meu study-history:\n${JSON.stringify(payload)}`;
       try {
         await navigator.clipboard.writeText(text);
-        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu english-history.json.";
+        copyFeedback.textContent = "Copiado! Cole no chat para atualizar seu study-history.json.";
       } catch {
         copyFeedback.textContent = text;
       }
