@@ -65,11 +65,21 @@
       gap: 0.5rem;
       padding: 0 0.75rem 0 0.5rem;
     }
+    .code-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
     @media (min-width: 640px) {
       .code-line {
         grid-template-columns: 1.75rem minmax(0, 1fr);
         gap: 0.75rem;
         padding: 0 1rem 0 0.75rem;
+      }
+      .code-text {
+        white-space: pre;
+        overflow-wrap: normal;
+        word-break: normal;
       }
     }
     .line-num {
@@ -204,10 +214,10 @@
       `;
 
       const body = document.createElement("div");
-      body.className = "py-3 overflow-x-auto font-mono leading-relaxed text-[12px]";
+      body.className = "py-3 sm:overflow-x-auto font-mono leading-relaxed text-[11.5px] sm:text-[12px]";
       const lines = code.replace(/\n$/, "").split("\n");
       body.innerHTML = lines.map((line, i) => (
-        `<div class="code-line"><span class="line-num">${i + 1}</span><span class="whitespace-pre">${highlightLine(line, resolved) || " "}</span></div>`
+        `<div class="code-line"><span class="line-num">${i + 1}</span><span class="code-text">${highlightLine(line, resolved) || " "}</span></div>`
       )).join("");
 
       bar.querySelector(".copy-code-btn").addEventListener("click", async (e) => {
