@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Skills" src="https://img.shields.io/badge/skills-3-2F8A5B?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-5-2F8A5B?style=flat-square&labelColor=1B2632">
 </p>
 
 **Atomic AI agent skills for learning, everyday use, and productivity.**
@@ -14,9 +14,12 @@ Each skill does one job well — install only what you need, reuse across projec
 | Skill | Job | Example |
 |---|---|---|
 | **Learning & Study** | | |
+| [`lesson`](skills/lesson) | Explains **any subject** simply in a visual HTML artifact (fixed template with diagram/image, analogy, examples, and quick check). | `Explain what an API is in simple terms` |
 | [`flashcards`](skills/flashcards) | Generates visual, interactive flashcards for **any subject** (fixed HTML template, optional language audio, and Anki `.tsv`). | `Create 10 B1 English flashcards about travel` |
 | [`quiz`](skills/quiz) | Runs a visual, interactive quiz for **any subject** (fixed HTML template, instant feedback, score, and retry missed items). | `Run a beginner quiz about Docker` |
 | [`study-history`](skills/study-history) | Tracks study history in `study-history.json` with spaced-repetition due dates and a subject-filtered dashboard. | `What do I need to review today?` |
+| **Languages** | | |
+| [`conversation-practice`](skills/conversation-practice) | Roleplays realistic conversations in any target language with gentle corrections, native alternatives, and a wrap-up summary. | `Practice B1 English ordering coffee` |
 
 > Every skill works standalone (`study-history` does not require the others), and they connect cleanly through `study-history.json`.
 

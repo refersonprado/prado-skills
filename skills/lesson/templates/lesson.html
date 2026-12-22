@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-4 min-w-0 max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="pb-3 border-b border-[var(--card-border)] space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 id="title" class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]"></h1>
+        <span id="badge" class="hidden text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono shrink-0"></span>
+      </div>
+      <p id="hook" class="text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+    </div>
+
+    <!-- One-line summary -->
+    <div class="rounded-xl bg-[var(--card)] border border-[var(--primary)] px-4 py-3 text-sm font-medium text-[var(--foreground)] leading-snug">
+      <span id="summary"></span>
+    </div>
+
+    <!-- Visual (SVG diagram or image) -->
+    <div id="visualWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4">
+      <div id="diagramBox" class="hidden w-full overflow-x-auto"></div>
+      <img id="lessonImg" class="hidden w-full rounded-lg object-contain max-h-72 mx-auto" alt="" />
+    </div>
+
+    <!-- Analogy -->
+    <div id="analogyWrap" class="hidden rounded-lg bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed">
+      <span id="analogyLabel" class="font-semibold text-[var(--primary)]"></span>
+      <span id="analogyText" class="text-[var(--foreground)]"></span>
+    </div>
+
+    <!-- Key points -->
+    <div id="pointsSection" class="hidden space-y-2">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Como funciona</h2>
+      <div id="pointsGrid" class="grid grid-cols-1 gap-2"></div>
+    </div>
+
+    <!-- Examples -->
+    <div id="examplesSection" class="hidden space-y-2">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Exemplos práticos</h2>
+      <div id="examplesList" class="space-y-2"></div>
+    </div>
+
+    <!-- Pitfall -->
+    <div id="pitfallWrap" class="hidden rounded-lg bg-[var(--card)] border border-[var(--warning)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
+      <span class="font-semibold text-[var(--warning)]">Atenção: </span>
+      <span id="pitfallText"></span>
+    </div>
+
+    <!-- Quick check -->
+    <div id="checkWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2.5">
+      <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Teste rápido</div>
+      <p id="checkQuestion" class="text-sm font-medium text-[var(--foreground)]"></p>
+      <div id="checkOptions" class="grid grid-cols-1 gap-1.5"></div>
+      <div id="checkFeedback" class="hidden rounded-lg px-3 py-2 text-xs leading-relaxed border"></div>
+    </div>
+
+    <!-- TL;DR -->
+    <div id="tldrWrap" class="hidden pt-2 border-t border-[var(--card-border)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+      <span class="font-semibold text-[var(--foreground)]">Resumo em 1 frase: </span>
+      <span id="tldrText"></span>
+    </div>
+  </div>
+
+  <script>
+    const LESSON_DATA = __LESSON_JSON__;
+
+    document.getElementById("title").textContent = LESSON_DATA.title || "Lição";
+    if (LESSON_DATA.badge) {
+      const b = document.getElementById("badge");
+      b.textContent = LESSON_DATA.badge;
+      b.classList.remove("hidden");
+    }
+    document.getElementById("hook").textContent = LESSON_DATA.hook || "";
+    document.getElementById("summary").textContent = LESSON_DATA.summary || "";
+
+    // Visual (SVG diagram or image)
+    const visualWrap = document.getElementById("visualWrap");
+    if (LESSON_DATA.diagramSvg) {
+      const d = document.getElementById("diagramBox");
+      d.innerHTML = LESSON_DATA.diagramSvg;
+      d.classList.remove("hidden");
+      visualWrap.classList.remove("hidden");
+    } else if (LESSON_DATA.imageSrc) {
+      const img = document.getElementById("lessonImg");
+      img.src = LESSON_DATA.imageSrc;
+      img.alt = LESSON_DATA.imageAlt || LESSON_DATA.title || "Ilustração";
+      img.classList.remove("hidden");
+      visualWrap.classList.remove("hidden");
+    }
+
+    // Analogy
+    if (LESSON_DATA.analogy && LESSON_DATA.analogy.text) {
+      document.getElementById("analogyLabel").textContent = `${LESSON_DATA.analogy.label || "Analogia"}: `;
+      document.getElementById("analogyText").textContent = LESSON_DATA.analogy.text;
+      document.getElementById("analogyWrap").classList.remove("hidden");
+    }
+
+    // Key points
+    const points = LESSON_DATA.points || [];
+    if (points.length) {
+      const grid = document.getElementById("pointsGrid");
+      points.forEach(p => {
+        const el = document.createElement("div");
+        el.className = "rounded-lg bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-2.5 space-y-0.5";
+        el.innerHTML = `<div class="text-sm font-semibold text-[var(--foreground)]">${p.title || ""}</div><div class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${p.body || ""}</div>`;
+        grid.appendChild(el);
+      });
+      document.getElementById("pointsSection").classList.remove("hidden");
+    }
+
+    // Examples
+    const examples = LESSON_DATA.examples || [];
+    if (examples.length) {
+      const list = document.getElementById("examplesList");
+      examples.forEach(ex => {
+        const el = document.createElement("div");
+        el.className = "rounded-lg bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-2.5 space-y-1 text-xs sm:text-sm";
+        const label = ex.label ? `<div class="text-xs font-semibold text-[var(--primary)]">${ex.label}</div>` : "";
+        const body = `<div class="text-[var(--foreground)] leading-relaxed">${ex.text || ""}</div>`;
+        const code = ex.code ? `<pre class="mt-1 p-2 rounded bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)] overflow-x-auto">${ex.code}</pre>` : "";
+        el.innerHTML = label + body + code;
+        list.appendChild(el);
+      });
+      document.getElementById("examplesSection").classList.remove("hidden");
+    }
+
+    // Pitfall
+    if (LESSON_DATA.pitfall) {
+      document.getElementById("pitfallText").textContent = LESSON_DATA.pitfall;
+      document.getElementById("pitfallWrap").classList.remove("hidden");
+    }
+
+    // Quick check
+    const qc = LESSON_DATA.quickCheck;
+    if (qc && qc.question && Array.isArray(qc.options)) {
+      document.getElementById("checkQuestion").textContent = qc.question;
+      const opts = document.getElementById("checkOptions");
+      const fb = document.getElementById("checkFeedback");
+      let answered = false;
+
+      qc.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] hover:bg-[var(--background)] transition cursor-pointer";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          const ok = i === qc.correct;
+          opts.querySelectorAll("button").forEach((b, j) => {
+            b.disabled = true;
+            b.classList.remove("cursor-pointer", "hover:bg-[var(--background)]");
+            if (j === qc.correct) b.classList.add("border-[var(--success)]", "bg-[var(--background)]");
+            else if (j === i && !ok) b.classList.add("border-[var(--error)]", "bg-[var(--background)]");
+            else b.classList.add("opacity-55");
+          });
+          fb.className = `rounded-lg px-3 py-2 text-xs leading-relaxed border ${
+            ok ? "border-[var(--success)]" : "border-[var(--error)]"
+          } bg-[var(--background)] text-[var(--foreground)]`;
+          fb.innerHTML = `<span class="font-semibold">${ok ? "✓ Isso mesmo!" : "✕ Quase lá!"}</span> ${qc.explanation || ""}`;
+          fb.classList.remove("hidden");
+        });
+        opts.appendChild(btn);
+      });
+      document.getElementById("checkWrap").classList.remove("hidden");
+    }
+
+    // TL;DR
+    if (LESSON_DATA.tldr) {
+      document.getElementById("tldrText").textContent = LESSON_DATA.tldr;
+      document.getElementById("tldrWrap").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
