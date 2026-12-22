@@ -5,80 +5,130 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    .diagram-canvas {
+      background-color: var(--card);
+      background-image: radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
     .ide-window {
-      background: #141821;
-      border: 1px solid #262d3a;
+      background: #0d1117;
+      border: 1px solid #232a36;
       color: #e6edf3;
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
     }
     .ide-bar {
-      background: #191e29;
-      border-bottom: 1px solid #262d3a;
+      background: #131922;
+      border-bottom: 1px solid #232a36;
+    }
+    .ide-tab {
+      background: #0d1117;
+      border-right: 1px solid #232a36;
+      border-top: 2px solid #3b82f6;
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 1.75rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0 1rem 0 0.75rem;
+    }
+    .line-num {
+      color: #484f58;
+      text-align: right;
+      user-select: none;
     }
     .tok-comment { color: #7d8590; font-style: italic; }
-    .tok-string  { color: #98c379; }
-    .tok-number  { color: #d19a66; }
-    .tok-keyword { color: #c678dd; font-weight: 500; }
-    .tok-fn      { color: #61afef; }
-    .tok-key     { color: #56b6c2; }
-    .tok-op      { color: #abb2bf; }
+    .tok-string  { color: #a5d6ff; }
+    .tok-number  { color: #f2cc60; }
+    .tok-keyword { color: #ff7b72; }
+    .tok-fn      { color: #d2a8ff; }
+    .tok-key     { color: #7ee787; }
+    .tok-op      { color: #c9d1d9; }
+    .accent-band {
+      background: color-mix(in srgb, var(--primary) 6%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--card-border));
+    }
+    .warn-band {
+      background: color-mix(in srgb, var(--warning) 6%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--warning) 24%, var(--card-border));
+    }
   </style>
 </head>
 <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
-  <div class="py-3 space-y-6 min-w-0 max-w-2xl mx-auto">
+  <div class="py-3 space-y-5 min-w-0 max-w-2xl mx-auto">
     <!-- Header -->
-    <header class="space-y-2">
-      <div class="flex items-baseline justify-between gap-3">
-        <h1 id="title" class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)] leading-tight"></h1>
-        <span id="badge" class="hidden text-xs text-[var(--muted-foreground)] font-mono shrink-0"></span>
+    <header class="space-y-2 pb-4 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide uppercase text-[var(--muted-foreground)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+          Aula visual
+        </span>
+        <span id="badge" class="hidden text-[11px] px-2 py-0.5 rounded-full border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)] font-mono"></span>
       </div>
+      <h1 id="title" class="text-2xl sm:text-[26px] font-semibold tracking-tight text-[var(--foreground)] leading-tight"></h1>
       <p id="hook" class="text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
     </header>
 
-    <!-- One-line key idea (minimal left-border accent) -->
-    <p id="summary" class="pl-3.5 border-l-2 border-[var(--primary)] text-sm font-medium text-[var(--foreground)] leading-relaxed"></p>
+    <!-- Core idea -->
+    <div class="accent-band rounded-xl px-4 py-3.5 text-sm font-medium text-[var(--foreground)] leading-relaxed">
+      <span id="summary"></span>
+    </div>
 
-    <!-- Visual (SVG diagram or image) -->
-    <section id="visualWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2">
-      <div id="visualLabel" class="hidden text-xs text-[var(--muted-foreground)]"></div>
-      <div id="diagramBox" class="hidden w-full overflow-x-auto"></div>
-      <img id="lessonImg" class="hidden w-full rounded-lg object-contain max-h-72 mx-auto" alt="" />
+    <!-- Visual diagram / image on subtle dotted canvas -->
+    <section id="visualWrap" class="hidden rounded-2xl border border-[var(--card-border)] overflow-hidden">
+      <div id="visualHeader" class="px-4 py-2 bg-[var(--card)] border-b border-[var(--card-border)] flex items-center justify-between text-xs">
+        <span id="visualLabel" class="font-medium text-[var(--foreground)]">Visão geral</span>
+        <span class="text-[11px] text-[var(--muted-foreground)] font-mono">fluxo</span>
+      </div>
+      <div class="diagram-canvas p-4 sm:p-5">
+        <div id="diagramBox" class="hidden w-full overflow-x-auto"></div>
+        <img id="lessonImg" class="hidden w-full rounded-xl object-contain max-h-72 mx-auto" alt="" />
+      </div>
     </section>
 
     <!-- Analogy -->
-    <div id="analogyWrap" class="hidden text-sm text-[var(--muted-foreground)] leading-relaxed pl-3.5 border-l-2 border-[var(--card-border)]">
-      <span id="analogyLabel" class="font-medium text-[var(--foreground)]"></span>
-      <span id="analogyText"></span>
+    <div id="analogyWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] px-4 py-3 text-xs sm:text-sm leading-relaxed flex items-start gap-3">
+      <span class="w-1 self-stretch rounded-full bg-[var(--success)] shrink-0"></span>
+      <div class="min-w-0">
+        <span id="analogyLabel" class="font-semibold text-[var(--foreground)]"></span>
+        <span id="analogyText" class="text-[var(--muted-foreground)]"></span>
+      </div>
     </div>
 
-    <!-- Key points -->
-    <section id="pointsSection" class="hidden space-y-3">
-      <h2 class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Como funciona</h2>
-      <div id="pointsGrid" class="divide-y divide-[var(--card-border)] border-t border-b border-[var(--card-border)]"></div>
+    <!-- Steps -->
+    <section id="pointsSection" class="hidden space-y-2.5">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Como funciona</h2>
+      <div id="pointsGrid" class="grid grid-cols-1 gap-2"></div>
     </section>
 
-    <!-- Examples (with IDE-style code block) -->
-    <section id="examplesSection" class="hidden space-y-3">
-      <h2 class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Exemplo</h2>
-      <div id="examplesList" class="space-y-4"></div>
+    <!-- Examples with IDE code window -->
+    <section id="examplesSection" class="hidden space-y-2.5">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Na prática</h2>
+      <div id="examplesList" class="space-y-3"></div>
     </section>
 
     <!-- Pitfall -->
-    <div id="pitfallWrap" class="hidden pl-3.5 border-l-2 border-[var(--warning)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-      <span class="font-medium text-[var(--foreground)]">Atenção: </span>
-      <span id="pitfallText"></span>
+    <div id="pitfallWrap" class="hidden warn-band rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed flex items-start gap-3">
+      <span class="w-1 self-stretch rounded-full bg-[var(--warning)] shrink-0"></span>
+      <div class="min-w-0">
+        <span class="font-semibold text-[var(--foreground)]">Ponto de atenção · </span>
+        <span id="pitfallText" class="text-[var(--muted-foreground)]"></span>
+      </div>
     </div>
 
     <!-- Quick check -->
-    <section id="checkWrap" class="hidden pt-4 border-t border-[var(--card-border)] space-y-3">
-      <div class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">Teste rápido</div>
-      <p id="checkQuestion" class="text-sm font-medium text-[var(--foreground)]"></p>
-      <div id="checkOptions" class="space-y-1.5"></div>
+    <section id="checkWrap" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Teste rápido</span>
+        <span class="text-[11px] font-mono text-[var(--muted-foreground)]">1 pergunta</span>
+      </div>
+      <p id="checkQuestion" class="text-sm font-medium text-[var(--foreground)] leading-snug"></p>
+      <div id="checkOptions" class="space-y-2"></div>
       <div id="checkFeedback" class="hidden text-xs leading-relaxed pt-1"></div>
     </section>
 
     <!-- TL;DR -->
-    <footer id="tldrWrap" class="hidden pt-4 border-t border-[var(--card-border)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-      <span class="font-medium text-[var(--foreground)]">Resumo: </span>
+    <footer id="tldrWrap" class="hidden pt-3 border-t border-[var(--card-border)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+      <span class="font-semibold text-[var(--foreground)]">Em uma frase: </span>
       <span id="tldrText"></span>
     </footer>
   </div>
@@ -100,9 +150,9 @@
       return "js";
     }
 
-    function highlightCode(raw, lang) {
+    function highlightLine(raw, lang) {
       const escaped = escapeHtml(raw);
-      const tokenRe = /(\/\/[^\n]*|#[^\n]*|--[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b(?:const|let|var|function|return|async|await|if|else|for|while|try|catch|import|from|export|default|class|new|true|false|null|undefined|def|elif|None|True|False|SELECT|FROM|WHERE|JOIN|LEFT|INNER|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP BY|ORDER BY|LIMIT|AND|OR|NOT|curl|GET|POST|PUT|PATCH|DELETE|docker|git|npm|run|up|build)\b|[A-Za-z_][A-Za-z0-9_]*(?=\s*\())/g;
+      const tokenRe = /(\/\/[^\n]*|#[^\n]*|--[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b(?:const|let|var|function|return|async|await|if|else|for|while|try|catch|import|from|export|default|class|new|true|false|null|undefined|def|elif|None|True|False|SELECT|FROM|WHERE|JOIN|LEFT|INNER|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP|ORDER|BY|LIMIT|AND|OR|NOT|curl|GET|POST|PUT|PATCH|docker|git|npm|run|up|build)\b|[A-Za-z_][A-Za-z0-9_]*(?=\s*\())/g;
 
       return escaped.replace(tokenRe, (m) => {
         if (m.startsWith("//") || m.startsWith("--") || ((lang === "python" || lang === "bash") && m.startsWith("#"))) {
@@ -110,7 +160,7 @@
         }
         if (m.startsWith('"') || m.startsWith("'") || m.startsWith("`")) return `<span class="tok-string">${m}</span>`;
         if (/^\d/.test(m)) return `<span class="tok-number">${m}</span>`;
-        if (/^(const|let|var|function|return|async|await|if|else|for|while|try|catch|import|from|export|default|class|new|true|false|null|undefined|def|elif|None|True|False|SELECT|FROM|WHERE|JOIN|LEFT|INNER|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP BY|ORDER BY|LIMIT|AND|OR|NOT|curl|GET|POST|PUT|PATCH|DELETE|docker|git|npm|run|up|build)$/i.test(m)) {
+        if (/^(const|let|var|function|return|async|await|if|else|for|while|try|catch|import|from|export|default|class|new|true|false|null|undefined|def|elif|None|True|False|SELECT|FROM|WHERE|JOIN|LEFT|INNER|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP|ORDER|BY|LIMIT|AND|OR|NOT|curl|GET|POST|PUT|PATCH|docker|git|npm|run|up|build)$/i.test(m)) {
           return `<span class="tok-keyword">${m}</span>`;
         }
         if (/^[A-Za-z_]/.test(m)) return `<span class="tok-fn">${m}</span>`;
@@ -120,6 +170,11 @@
       });
     }
 
+    function langDotColor(lang) {
+      const map = { js: "#f1e05a", ts: "#3178c6", json: "#7ee787", python: "#3572a5", sql: "#e38c00", bash: "#89e051", http: "#3b82f6" };
+      return map[lang] || "#3b82f6";
+    }
+
     function buildIdeBlock(code, lang, title) {
       const resolvedLang = detectLang(code, lang);
       const label = title || resolvedLang.toUpperCase();
@@ -127,28 +182,34 @@
       wrap.className = "ide-window rounded-xl overflow-hidden text-xs";
 
       const bar = document.createElement("div");
-      bar.className = "ide-bar px-3 py-2 flex items-center justify-between gap-2";
+      bar.className = "ide-bar flex items-center justify-between gap-2 pr-3";
       bar.innerHTML = `
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span class="w-2 h-2 rounded-full opacity-75" style="background:#ff5f56"></span>
-            <span class="w-2 h-2 rounded-full opacity-75" style="background:#ffbd2e"></span>
-            <span class="w-2 h-2 rounded-full opacity-75" style="background:#27c93f"></span>
+        <div class="flex items-center min-w-0">
+          <div class="flex items-center gap-1.5 px-3 py-2.5 shrink-0" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f56"></span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#ffbd2e"></span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#27c93f"></span>
           </div>
-          <span class="font-mono text-[11px] text-[#8b949e] truncate">${escapeHtml(label)}</span>
+          <div class="ide-tab px-3 py-2 flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${langDotColor(resolvedLang)}"></span>
+            <span class="font-mono text-[11px] text-[#e6edf3] truncate">${escapeHtml(label)}</span>
+          </div>
         </div>
-        <button type="button" class="copy-code-btn text-[11px] text-[#8b949e] hover:text-[#e6edf3] transition cursor-pointer shrink-0">Copiar</button>
+        <button type="button" class="copy-code-btn px-2 py-1 rounded-md text-[11px] text-[#8b949e] hover:text-[#e6edf3] hover:bg-[#1f2633] transition cursor-pointer shrink-0">Copiar</button>
       `;
 
-      const pre = document.createElement("pre");
-      pre.className = "px-4 py-3.5 overflow-x-auto font-mono leading-relaxed m-0";
-      pre.innerHTML = `<code>${highlightCode(code, resolvedLang)}</code>`;
+      const body = document.createElement("div");
+      body.className = "py-3 overflow-x-auto font-mono leading-relaxed text-[12px]";
+      const lines = code.replace(/\n$/, "").split("\n");
+      body.innerHTML = lines.map((line, i) => (
+        `<div class="code-line"><span class="line-num">${i + 1}</span><span class="whitespace-pre">${highlightLine(line, resolvedLang) || " "}</span></div>`
+      )).join("");
 
       bar.querySelector(".copy-code-btn").addEventListener("click", async (e) => {
         const btn = e.currentTarget;
         try {
           await navigator.clipboard.writeText(code);
-          btn.textContent = "Copiado";
+          btn.textContent = "Copiado!";
           setTimeout(() => { btn.textContent = "Copiar"; }, 1400);
         } catch {
           btn.textContent = "Falhou";
@@ -157,7 +218,7 @@
       });
 
       wrap.appendChild(bar);
-      wrap.appendChild(pre);
+      wrap.appendChild(body);
       return wrap;
     }
 
@@ -171,11 +232,7 @@
     document.getElementById("summary").textContent = LESSON_DATA.summary || "";
 
     const visualWrap = document.getElementById("visualWrap");
-    if (LESSON_DATA.visualLabel) {
-      const vl = document.getElementById("visualLabel");
-      vl.textContent = LESSON_DATA.visualLabel;
-      vl.classList.remove("hidden");
-    }
+    if (LESSON_DATA.visualLabel) document.getElementById("visualLabel").textContent = LESSON_DATA.visualLabel;
     if (LESSON_DATA.diagramSvg) {
       const d = document.getElementById("diagramBox");
       d.innerHTML = LESSON_DATA.diagramSvg;
@@ -190,7 +247,7 @@
     }
 
     if (LESSON_DATA.analogy && LESSON_DATA.analogy.text) {
-      document.getElementById("analogyLabel").textContent = `${LESSON_DATA.analogy.label || "Analogia"}: `;
+      document.getElementById("analogyLabel").textContent = `${LESSON_DATA.analogy.label || "Analogia"} · `;
       document.getElementById("analogyText").textContent = LESSON_DATA.analogy.text;
       document.getElementById("analogyWrap").classList.remove("hidden");
     }
@@ -201,9 +258,9 @@
       points.forEach((p, idx) => {
         const cleanTitle = (p.title || "").replace(/^\s*\d+[.)\-–]\s*/, "");
         const el = document.createElement("div");
-        el.className = "py-2.5 flex items-baseline gap-3";
+        el.className = "rounded-xl bg-[var(--card)] border border-[var(--card-border)] px-4 py-3 flex items-start gap-3";
         el.innerHTML = `
-          <span class="font-mono text-xs text-[var(--muted-foreground)] shrink-0">0${idx + 1}</span>
+          <span class="w-6 h-6 rounded-full border border-[var(--border)] font-mono text-[11px] font-medium text-[var(--muted-foreground)] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
           <div class="min-w-0 space-y-0.5">
             <div class="text-sm font-medium text-[var(--foreground)]">${escapeHtml(cleanTitle)}</div>
             <div class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(p.body || "")}</div>
@@ -248,21 +305,21 @@
       qc.options.forEach((opt, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "w-full text-left px-3 py-2 rounded-lg border border-[var(--card-border)] text-xs sm:text-sm text-[var(--foreground)] hover:border-[var(--border)] hover:bg-[var(--card)] transition cursor-pointer flex items-center gap-2.5";
-        btn.innerHTML = `<span class="font-mono text-xs text-[var(--muted-foreground)] shrink-0">${letters[i] || i + 1}.</span><span class="min-w-0">${escapeHtml(opt)}</span>`;
+        btn.className = "w-full text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer flex items-center gap-3";
+        btn.innerHTML = `<span class="w-5 h-5 rounded-md border border-[var(--card-border)] font-mono text-[11px] text-[var(--muted-foreground)] flex items-center justify-center shrink-0">${letters[i] || i + 1}</span><span class="min-w-0">${escapeHtml(opt)}</span>`;
         btn.addEventListener("click", () => {
           if (answered) return;
           answered = true;
           const ok = i === qc.correct;
           opts.querySelectorAll("button").forEach((b, j) => {
             b.disabled = true;
-            b.classList.remove("cursor-pointer", "hover:border-[var(--border)]", "hover:bg-[var(--card)]");
+            b.classList.remove("cursor-pointer", "hover:border-[var(--primary)]");
             if (j === qc.correct) b.classList.add("border-[var(--success)]");
             else if (j === i && !ok) b.classList.add("border-[var(--error)]");
             else b.classList.add("opacity-45");
           });
           fb.className = `text-xs leading-relaxed pt-1 ${ok ? "text-[var(--success)]" : "text-[var(--error)]"}`;
-          fb.innerHTML = `<span class="font-medium">${ok ? "Correto." : "Não exatamente."}</span> <span class="text-[var(--muted-foreground)]">${escapeHtml(qc.explanation || "")}</span>`;
+          fb.innerHTML = `<span class="font-semibold">${ok ? "Correto!" : "Quase lá."}</span> <span class="text-[var(--muted-foreground)]">${escapeHtml(qc.explanation || "")}</span>`;
           fb.classList.remove("hidden");
         });
         opts.appendChild(btn);
