@@ -4,71 +4,213 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .ide-window {
+      background: #141821;
+      border: 1px solid #2a3140;
+      color: #e6edf3;
+    }
+    .ide-bar {
+      background: #1b212d;
+      border-bottom: 1px solid #2a3140;
+    }
+    .tok-comment { color: #7d8590; font-style: italic; }
+    .tok-string  { color: #98c379; }
+    .tok-number  { color: #d19a66; }
+    .tok-keyword { color: #c678dd; font-weight: 500; }
+    .tok-fn      { color: #61afef; }
+    .tok-key     { color: #56b6c2; }
+    .tok-op      { color: #abb2bf; }
+    .step-badge {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .summary-card {
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--card-border));
+    }
+    .pitfall-card {
+      background: color-mix(in srgb, var(--warning) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--card-border));
+    }
+    .analogy-card {
+      background: color-mix(in srgb, var(--success) 7%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--success) 30%, var(--card-border));
+    }
+  </style>
 </head>
 <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
   <div class="py-2 space-y-4 min-w-0 max-w-2xl mx-auto">
     <!-- Header -->
-    <div class="pb-3 border-b border-[var(--card-border)] space-y-1.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="title" class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]"></h1>
-        <span id="badge" class="hidden text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono shrink-0"></span>
+    <header class="pb-3 border-b border-[var(--card-border)] space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full step-badge">
+          Aula visual
+        </span>
+        <span id="badge" class="hidden text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono"></span>
       </div>
+      <h1 id="title" class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)] leading-tight"></h1>
       <p id="hook" class="text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
-    </div>
+    </header>
 
-    <!-- One-line summary -->
-    <div class="rounded-xl bg-[var(--card)] border border-[var(--primary)] px-4 py-3 text-sm font-medium text-[var(--foreground)] leading-snug">
-      <span id="summary"></span>
+    <!-- One-line key idea -->
+    <div class="summary-card rounded-xl px-4 py-3 flex items-start gap-3">
+      <span class="text-base leading-none mt-0.5 shrink-0" aria-hidden="true">💡</span>
+      <p id="summary" class="text-sm font-medium text-[var(--foreground)] leading-snug"></p>
     </div>
 
     <!-- Visual (SVG diagram or image) -->
-    <div id="visualWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4">
-      <div id="diagramBox" class="hidden w-full overflow-x-auto"></div>
-      <img id="lessonImg" class="hidden w-full rounded-lg object-contain max-h-72 mx-auto" alt="" />
-    </div>
+    <section id="visualWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+      <div class="px-3.5 py-2 border-b border-[var(--card-border)] flex items-center justify-between text-xs">
+        <span id="visualLabel" class="font-semibold text-[var(--muted-foreground)]">Visão geral</span>
+        <span class="text-[11px] font-mono text-[var(--muted-foreground)]">diagrama</span>
+      </div>
+      <div class="p-3 sm:p-4">
+        <div id="diagramBox" class="hidden w-full overflow-x-auto"></div>
+        <img id="lessonImg" class="hidden w-full rounded-lg object-contain max-h-72 mx-auto" alt="" />
+      </div>
+    </section>
 
     <!-- Analogy -->
-    <div id="analogyWrap" class="hidden rounded-lg bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed">
-      <span id="analogyLabel" class="font-semibold text-[var(--primary)]"></span>
-      <span id="analogyText" class="text-[var(--foreground)]"></span>
+    <div id="analogyWrap" class="hidden analogy-card rounded-xl px-4 py-3 flex items-start gap-3 text-xs sm:text-sm leading-relaxed">
+      <span class="text-base leading-none mt-0.5 shrink-0" aria-hidden="true">🎯</span>
+      <div class="min-w-0">
+        <span id="analogyLabel" class="font-semibold text-[var(--success)]"></span>
+        <span id="analogyText" class="text-[var(--foreground)]"></span>
+      </div>
     </div>
 
     <!-- Key points -->
-    <div id="pointsSection" class="hidden space-y-2">
-      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Como funciona</h2>
+    <section id="pointsSection" class="hidden space-y-2.5">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Como funciona</h2>
       <div id="pointsGrid" class="grid grid-cols-1 gap-2"></div>
-    </div>
+    </section>
 
-    <!-- Examples -->
-    <div id="examplesSection" class="hidden space-y-2">
-      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Exemplos práticos</h2>
-      <div id="examplesList" class="space-y-2"></div>
-    </div>
+    <!-- Examples (with IDE-style code block) -->
+    <section id="examplesSection" class="hidden space-y-2.5">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Exemplos práticos</h2>
+      <div id="examplesList" class="space-y-3"></div>
+    </section>
 
     <!-- Pitfall -->
-    <div id="pitfallWrap" class="hidden rounded-lg bg-[var(--card)] border border-[var(--warning)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
-      <span class="font-semibold text-[var(--warning)]">Atenção: </span>
-      <span id="pitfallText"></span>
+    <div id="pitfallWrap" class="hidden pitfall-card rounded-xl px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
+      <span class="text-base leading-none mt-0.5 shrink-0" aria-hidden="true">⚠️</span>
+      <div class="min-w-0">
+        <span class="font-semibold text-[var(--warning)]">Pegadinha comum: </span>
+        <span id="pitfallText"></span>
+      </div>
     </div>
 
     <!-- Quick check -->
-    <div id="checkWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2.5">
-      <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Teste rápido</div>
+    <section id="checkWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Teste rápido</span>
+        <span class="text-xs text-[var(--muted-foreground)]">1 pergunta</span>
+      </div>
       <p id="checkQuestion" class="text-sm font-medium text-[var(--foreground)]"></p>
       <div id="checkOptions" class="grid grid-cols-1 gap-1.5"></div>
       <div id="checkFeedback" class="hidden rounded-lg px-3 py-2 text-xs leading-relaxed border"></div>
-    </div>
+    </section>
 
     <!-- TL;DR -->
-    <div id="tldrWrap" class="hidden pt-2 border-t border-[var(--card-border)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+    <footer id="tldrWrap" class="hidden pt-3 border-t border-[var(--card-border)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
       <span class="font-semibold text-[var(--foreground)]">Resumo em 1 frase: </span>
       <span id="tldrText"></span>
-    </div>
+    </footer>
   </div>
 
   <script>
     const LESSON_DATA = __LESSON_JSON__;
 
+    // Lightweight offline syntax highlighter (no external CDNs)
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function detectLang(code, explicit) {
+      if (explicit) return explicit.toLowerCase();
+      const t = code.trim();
+      if (/^[\[{]/.test(t) && /"\s*:/.test(t)) return "json";
+      if (/\b(SELECT|INSERT|UPDATE|DELETE|CREATE|FROM|WHERE|JOIN)\b/i.test(t)) return "sql";
+      if (/^(curl|docker|git|npm|pip|python|cd|ls|mkdir)\b/m.test(t)) return "bash";
+      if (/\b(def |import |from |elif |None|True|False)\b/.test(t)) return "python";
+      return "js";
+    }
+
+    function highlightCode(raw, lang) {
+      const escaped = escapeHtml(raw);
+      const tokenRe = /(\/\/[^\n]*|#[^\n]*|--[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b(?:const|let|var|function|return|async|await|if|else|for|while|try|catch|import|from|export|default|class|new|true|false|null|undefined|def|elif|None|True|False|SELECT|FROM|WHERE|JOIN|LEFT|INNER|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP BY|ORDER BY|LIMIT|AND|OR|NOT|curl|GET|POST|PUT|PATCH|DELETE|docker|git|npm|run|up|build)\b|[A-Za-z_][A-Za-z0-9_]*(?=\s*\()|&quot;)/g;
+
+      return escaped.replace(tokenRe, (m) => {
+        if (m.startsWith("//") || m.startsWith("--") || (lang === "python" || lang === "bash") && m.startsWith("#")) {
+          return `<span class="tok-comment">${m}</span>`;
+        }
+        if (m.startsWith('"') || m.startsWith("'") || m.startsWith("`")) {
+          return `<span class="tok-string">${m}</span>`;
+        }
+        if (/^\d/.test(m)) {
+          return `<span class="tok-number">${m}</span>`;
+        }
+        if (/^(const|let|var|function|return|async|await|if|else|for|while|try|catch|import|from|export|default|class|new|true|false|null|undefined|def|elif|None|True|False|SELECT|FROM|WHERE|JOIN|LEFT|INNER|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP BY|ORDER BY|LIMIT|AND|OR|NOT|curl|GET|POST|PUT|PATCH|docker|git|npm|run|up|build)$/i.test(m)) {
+          return `<span class="tok-keyword">${m}</span>`;
+        }
+        if (/^[A-Za-z_]/.test(m)) {
+          return `<span class="tok-fn">${m}</span>`;
+        }
+        return m;
+      }).replace(/(<span class="tok-string">"[^"]+"<\/span>)(\s*:)/g, (_, key, colon) => {
+        return key.replace("tok-string", "tok-key") + `<span class="tok-op">${colon}</span>`;
+      });
+    }
+
+    function buildIdeBlock(code, lang, title) {
+      const resolvedLang = detectLang(code, lang);
+      const label = title || resolvedLang.toUpperCase();
+      const wrap = document.createElement("div");
+      wrap.className = "ide-window rounded-xl overflow-hidden mt-2 text-xs";
+
+      const bar = document.createElement("div");
+      bar.className = "ide-bar px-3 py-2 flex items-center justify-between gap-2";
+      bar.innerHTML = `
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#ff5f56"></span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#ffbd2e"></span>
+            <span class="w-2.5 h-2.5 rounded-full" style="background:#27c93f"></span>
+          </div>
+          <span class="font-mono text-[11px] text-[#9aa5b1] truncate">${escapeHtml(label)}</span>
+        </div>
+        <button type="button" class="copy-code-btn px-2 py-0.5 rounded border border-[#3a4254] text-[11px] text-[#cbd5e1] hover:bg-[#273042] transition cursor-pointer shrink-0">
+          Copiar
+        </button>
+      `;
+
+      const pre = document.createElement("pre");
+      pre.className = "px-3.5 py-3 overflow-x-auto font-mono leading-relaxed m-0";
+      pre.innerHTML = `<code>${highlightCode(code, resolvedLang)}</code>`;
+
+      bar.querySelector(".copy-code-btn").addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = "Copiado!";
+          setTimeout(() => { btn.textContent = "Copiar"; }, 1400);
+        } catch {
+          btn.textContent = "Falhou";
+          setTimeout(() => { btn.textContent = "Copiar"; }, 1400);
+        }
+      });
+
+      wrap.appendChild(bar);
+      wrap.appendChild(pre);
+      return wrap;
+    }
+
+    // Populate content
     document.getElementById("title").textContent = LESSON_DATA.title || "Lição";
     if (LESSON_DATA.badge) {
       const b = document.getElementById("badge");
@@ -80,6 +222,9 @@
 
     // Visual (SVG diagram or image)
     const visualWrap = document.getElementById("visualWrap");
+    if (LESSON_DATA.visualLabel) {
+      document.getElementById("visualLabel").textContent = LESSON_DATA.visualLabel;
+    }
     if (LESSON_DATA.diagramSvg) {
       const d = document.getElementById("diagramBox");
       d.innerHTML = LESSON_DATA.diagramSvg;
@@ -100,30 +245,48 @@
       document.getElementById("analogyWrap").classList.remove("hidden");
     }
 
-    // Key points
+    // Key points with numbered badges
     const points = LESSON_DATA.points || [];
     if (points.length) {
       const grid = document.getElementById("pointsGrid");
-      points.forEach(p => {
+      points.forEach((p, idx) => {
+        const cleanTitle = (p.title || "").replace(/^\s*\d+[.)\-–]\s*/, "");
         const el = document.createElement("div");
-        el.className = "rounded-lg bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-2.5 space-y-0.5";
-        el.innerHTML = `<div class="text-sm font-semibold text-[var(--foreground)]">${p.title || ""}</div><div class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${p.body || ""}</div>`;
+        el.className = "rounded-xl bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-3 flex items-start gap-3";
+        el.innerHTML = `
+          <span class="step-badge w-6 h-6 rounded-lg text-xs font-bold font-mono flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <div class="min-w-0 space-y-0.5">
+            <div class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(cleanTitle)}</div>
+            <div class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(p.body || "")}</div>
+          </div>
+        `;
         grid.appendChild(el);
       });
       document.getElementById("pointsSection").classList.remove("hidden");
     }
 
-    // Examples
+    // Examples with IDE-styled code block
     const examples = LESSON_DATA.examples || [];
     if (examples.length) {
       const list = document.getElementById("examplesList");
       examples.forEach(ex => {
         const el = document.createElement("div");
-        el.className = "rounded-lg bg-[var(--card)] border border-[var(--card-border)] px-3.5 py-2.5 space-y-1 text-xs sm:text-sm";
-        const label = ex.label ? `<div class="text-xs font-semibold text-[var(--primary)]">${ex.label}</div>` : "";
-        const body = `<div class="text-[var(--foreground)] leading-relaxed">${ex.text || ""}</div>`;
-        const code = ex.code ? `<pre class="mt-1 p-2 rounded bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)] overflow-x-auto">${ex.code}</pre>` : "";
-        el.innerHTML = label + body + code;
+        el.className = "rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-3.5 space-y-1.5 text-xs sm:text-sm";
+        if (ex.label) {
+          const lbl = document.createElement("div");
+          lbl.className = "text-xs font-semibold text-[var(--primary)]";
+          lbl.textContent = ex.label;
+          el.appendChild(lbl);
+        }
+        if (ex.text) {
+          const p = document.createElement("p");
+          p.className = "text-[var(--foreground)] leading-relaxed";
+          p.textContent = ex.text;
+          el.appendChild(p);
+        }
+        if (ex.code) {
+          el.appendChild(buildIdeBlock(ex.code, ex.codeLang || ex.lang, ex.codeTitle));
+        }
         list.appendChild(el);
       });
       document.getElementById("examplesSection").classList.remove("hidden");
@@ -141,13 +304,14 @@
       document.getElementById("checkQuestion").textContent = qc.question;
       const opts = document.getElementById("checkOptions");
       const fb = document.getElementById("checkFeedback");
+      const letters = ["A", "B", "C", "D"];
       let answered = false;
 
       qc.options.forEach((opt, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] hover:bg-[var(--background)] transition cursor-pointer";
-        btn.textContent = opt;
+        btn.className = "w-full text-left px-3 py-2 rounded-lg border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] hover:bg-[var(--background)] transition cursor-pointer flex items-center gap-2.5";
+        btn.innerHTML = `<span class="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${letters[i] || i + 1}</span><span class="min-w-0">${escapeHtml(opt)}</span>`;
         btn.addEventListener("click", () => {
           if (answered) return;
           answered = true;
@@ -162,7 +326,7 @@
           fb.className = `rounded-lg px-3 py-2 text-xs leading-relaxed border ${
             ok ? "border-[var(--success)]" : "border-[var(--error)]"
           } bg-[var(--background)] text-[var(--foreground)]`;
-          fb.innerHTML = `<span class="font-semibold">${ok ? "✓ Isso mesmo!" : "✕ Quase lá!"}</span> ${qc.explanation || ""}`;
+          fb.innerHTML = `<span class="font-semibold">${ok ? "✓ Isso mesmo!" : "✕ Quase lá!"}</span> ${escapeHtml(qc.explanation || "")}`;
           fb.classList.remove("hidden");
         });
         opts.appendChild(btn);
