@@ -1,26 +1,27 @@
 ---
 name: session-handoff
-description: Capture the current working state of a repository into a concise STATE.md file so the next session or a different AI agent can resume immediately without losing context. Use when ending a work session or switching projects.
+description: Write a tight, staleness-aware STATE.md handoff so the next session or agent can resume immediately.
+disable-model-invocation: true
 ---
 
 # Session Handoff
 
-Update `STATE.md` so any human or AI agent can pick up the exact context in under 30 seconds.
+Capture the live repository state into a crisp `STATE.md` (maximum 60 lines) tailored for a fresh agent context.
 
-## Steps
+## Process
 
-1. Inspect the current repo state: active branch (`git branch --show-current`), pending changes (`git status --short`), recent commits (`git log -n 5 --oneline`), and any existing `STATE.md`.
-2. Summarize concisely (**maximum 40–60 lines**):
-   - **Last updated**: current date (`YYYY-MM-DD`) and active branch/worktree.
-   - **Current Focus**: what is actively being built, debugged, or reviewed.
-   - **Recent Decisions**: key choices made in this session (link ADRs when present).
-   - **Next 3 Steps**: ordered, concrete actions to resume immediately.
-   - **Blockers / Open Questions**: unresolved issues or `None`.
-   - **Quick Commands**: dev, test, and lint/build commands if missing.
-3. Remove stale items that are already merged or obsolete so `STATE.md` never bloats.
-4. Never write secrets, tokens, internal credentials, or sensitive customer data into `STATE.md`.
+1. Check live Git facts (`git branch --show-current`, `git status --short`, `git log -n 5 --oneline`) and read the existing `STATE.md` if present.
+2. Start `STATE.md` with the current timestamp (`YYYY-MM-DD HH:MM`) and a one-line staleness notice telling the next agent to re-verify branches, PRs, and files before acting.
+3. Write only live, non-duplicated context — link specs, ADRs, issues, commits, and diffs by path or URL instead of copying their contents:
+   - **Current Focus**: active goal (tailor to user arguments if passed).
+   - **Recent Decisions**: 1-line entries pointing to ADRs/commits.
+   - **Next 3 Steps**: ordered, concrete actions.
+   - **Suggested Skills**: skills the next agent should invoke (e.g., `code-reviewer`, `spec-planner`).
+   - **Blockers / Quick Commands**: open blockers and dev/test/lint commands.
+4. Prune resolved items and redact all secrets, tokens, credentials, and personal data.
 
-## Completion Criteria
+## Done Bar
 
-- `STATE.md` is concise (<= 60 lines), accurate against Git status, and contains concrete next steps.
-- No secrets or stale completed items remain.
+- `STATE.md` is <= 60 lines, timestamped, staleness-warned, and matches live Git state.
+- Existing artifacts are linked rather than duplicated.
+- Zero sensitive values appear anywhere in `STATE.md`.

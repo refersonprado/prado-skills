@@ -1,28 +1,26 @@
 ---
 name: docs-adr
-description: Draft or update concise Architecture Decision Records (ADRs) and high-level architecture docs when making structural technical decisions. Use when choosing a library, changing data models, altering boundaries, or documenting tradeoffs.
+description: Record structural technical decisions as sequential ADRs and update docs/architecture.md when topology changes. Use when choosing dependencies, changing data models, or altering boundaries.
 ---
 
 # Docs & ADR
 
-Record *why* a significant technical decision was made so future developers and AI agents do not undo it blindly.
+Capture the *why* behind structural choices so future developers and agents keep coherent boundaries.
 
-## Steps
+## Process
 
-1. Identify the scope:
-   - Use an **ADR** (`docs/adr/NNNN-<slug>.md`) for a specific decision with tradeoffs.
-   - Update `docs/architecture.md` only when components, data flow, or external integrations change.
-2. Check existing files in `docs/adr/` to pick the next sequential 4-digit number (e.g., `0002-...`).
-3. Write the ADR concisely using this structure:
+1. Check `docs/adr/` and pick the next sequential 4-digit number (e.g., `0002-<slug>.md`).
+2. Write the ADR concisely:
    - **Status**: `Proposed`, `Accepted`, or `Superseded by ADR-XXXX`
    - **Date**: `YYYY-MM-DD`
-   - **Context**: problem, constraint, or trigger.
-   - **Decision**: concrete choice made.
-   - **Alternatives Considered**: briefly note rejected/deferred options and why.
-   - **Consequences**: positive outcomes and negative tradeoffs/risks.
-4. Update `docs/architecture.md` diagram/table only if the system topology actually changed.
+   - **Context**: concrete constraint, problem, or trigger.
+   - **Decision**: specific choice made.
+   - **Alternatives Considered**: rejected/deferred options and the reason.
+   - **Consequences**: positive gains and negative tradeoffs.
+3. Update `docs/architecture.md` strictly when components, data flow, or external integrations actually changed.
 
-## Completion Criteria
+## Done Bar
 
-- ADR number does not collide with existing files.
-- Decision, rejected alternatives, and tradeoffs are clearly stated without fluff.
+- ADR filename uses an unused sequential 4-digit ID.
+- Decision, rejected alternatives, and tradeoffs are explicit and brief.
+- `docs/architecture.md` reflects only verified topology changes.

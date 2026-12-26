@@ -1,27 +1,54 @@
 ---
 name: spec-planner
-description: Turn a feature request, bug report, or refactor idea into a concise, verifiable task spec with scope, target file allow-list, acceptance criteria, and verification commands before writing code. Use when planning a task, refining requirements, or delegating work to another agent.
+description: Synthesize the current conversation and codebase into a crisp task spec with testing seams, allow-list, and acceptance criteria.
+disable-model-invocation: true
 ---
 
 # Spec Planner
 
-Create a minimal, unambiguous engineering specification before implementation begins. Do **not** write production code unless explicitly asked.
+Synthesize what is already settled into a verifiable task spec. Skip interviewing — if requirements still have an open frontier, run `grilling` first.
 
-## Steps
+## Process
 
-1. Read repository instructions (`AGENTS.md`, `STATE.md`, or equivalent) and only the source files relevant to the request.
-2. Clarify high-impact ambiguities (data model, API contract, breaking changes, security boundaries) before finalizing the spec. Ask concise questions when needed.
-3. Produce a task spec (default path: `docs/tasks/<id>-<slug>.md`, or directly in chat if the repo has no `docs/tasks/` folder) containing:
-   - **Goal**: 1–3 sentences describing the desired outcome.
-   - **Non-Goals**: explicit list of what is out of scope.
-   - **Target Files (Allow-List)**: exact files expected to be created or modified.
-   - **Acceptance Criteria**: observable, testable checkboxes covering happy paths and edge cases.
-   - **Verification Commands**: exact test, lint, typecheck, or build commands.
-   - **Risks / Rollback**: migrations, compatibility concerns, or new dependencies (if any).
-4. If the task is large, propose smaller sequential or parallel subtasks with **non-overlapping file footprints**.
+1. Read `AGENTS.md`, `STATE.md`, relevant ADRs, and the minimum source files needed to verify facts.
+2. Identify the **highest test seams** (prefer existing seams over new ones; fewer seams is better). Confirm seams with the user when introducing new ones.
+3. Write the spec (default: `docs/tasks/<id>-<slug>.md`) using this template:
 
-## Completion Criteria
+```markdown
+## Problem Statement
 
-- Every acceptance criterion is concrete and testable.
-- Target files are explicitly listed so an executor model does not crawl or edit unrelated code.
-- No production code was modified during planning.
+<User-facing problem in 1–3 sentences.>
+
+## Solution
+
+<Intended outcome from the user's perspective.>
+
+## Target Files (Allow-List)
+
+- `<path>`
+
+## Implementation Decisions
+
+- <module boundaries, contracts, schema/state shapes, and ADRs respected>
+
+## Testing Seams & Acceptance Criteria
+
+- [ ] <observable external behavior at the chosen seam>
+- [ ] <edge case behavior>
+
+## Verification Commands
+
+```bash
+<exact test, lint, typecheck, or build command>
+```
+
+## Out of Scope
+
+- <explicit exclusions>
+```
+
+## Done Bar
+
+- Every decision already settled in chat appears in the spec with zero silent assumptions.
+- Every acceptance criterion describes observable external behavior testable at the declared seam.
+- Only the spec file is written; production code remains untouched.

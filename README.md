@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Skills" src="https://img.shields.io/badge/skills-13-2F8A5B?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-15-2F8A5B?style=flat-square&labelColor=1B2632">
   <a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.0-5B4CE2?style=flat-square&labelColor=1B2632"></a>
 </p>
 
@@ -24,7 +24,9 @@ Each skill does one job well — install only what you need, reuse across projec
 | **Languages** | | |
 | [`conversation-practice`](skills/conversation-practice) | Roleplays realistic conversations in any target language with gentle corrections, native alternatives, and a wrap-up summary. | `Practice B1 English ordering coffee` |
 | **Software Engineering** | | |
-| [`spec-planner`](skills/spec-planner) | Turns a request into a concise, verifiable task spec with file allow-list, acceptance criteria, and verification commands. | `Plan a spec for login rate limiting` |
+| [`grill-me`](skills/grill-me) | User-invoked entry point (`disable-model-invocation: true`) that launches `grilling` to stress-test a plan or design. | `/grill-me Stress-test my caching plan` |
+| [`grilling`](skills/grilling) | Relentless design-tree interview in frontier rounds (`❓` / `➡️`), separating agent-verified facts from user decisions. | `Grill me on this architecture before coding` |
+| [`spec-planner`](skills/spec-planner) | Synthesizes settled chat and codebase into a task spec with testing seams, allow-list, and acceptance criteria. | `Synthesize our chat into a task spec` |
 | [`worktree-orchestrator`](skills/worktree-orchestrator) | Splits a task spec into conflict-free parallel subtasks with Git worktree commands and self-contained executor prompts. | `Split docs/tasks/004-billing.md into worktrees` |
 | [`code-reviewer`](skills/code-reviewer) | Runs an independent, read-only review of a Git diff against acceptance criteria, security hygiene, edge cases, and tests. | `Review my branch diff against main` |
 | [`session-handoff`](skills/session-handoff) | Captures current branch, decisions, and next steps into a concise `STATE.md` (max 60 lines) for seamless resumption. | `Update STATE.md before I switch projects` |

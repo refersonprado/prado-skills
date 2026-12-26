@@ -1,27 +1,30 @@
 ---
 name: code-reviewer
-description: Perform an independent, read-only code review of a Git diff or branch against acceptance criteria, edge cases, security hygiene, tests, and scope creep. Use before opening or merging a pull request.
+description: Run an independent, read-only audit of a Git diff against acceptance criteria, edge cases, security, and tests. Use before opening or merging a PR.
 ---
 
 # Code Reviewer
 
-Audit the **actual diff** in a clean, read-only pass. Do **not** modify files unless explicitly asked to apply fixes.
+Audit the **ground-truth diff** in a clean, read-only pass.
 
-## Steps
+## Process
 
-1. Inspect the full change set (`git status`, `git diff`, or `git diff main...HEAD` depending on what the user specifies) and the task spec if one exists.
-2. Never rely solely on an executor's summary — verify behavior directly from the diff and surrounding code.
-3. Evaluate:
-   - **Correctness & Spec Fit**: missing acceptance criteria, logic bugs, off-by-one errors, unhandled edge cases.
-   - **Scope Hygiene**: unrelated refactors, dead code, debug logs, unrequested edits.
-   - **Security**: auth/authorization gaps, injection risks, hardcoded secrets, `.env` leaks, unsafe defaults.
-   - **Reliability**: error handling, null/undefined safety, race conditions, resource cleanup.
-   - **Tests**: whether changed behavior and key edge cases have focused, meaningful tests.
-4. Re-run targeted verification commands when practical and note what was or was not verified.
-5. Report findings ordered by severity (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`) with file paths, line numbers, impact, and a concrete fix. End with a verdict: **APPROVE**, **APPROVE WITH NITS**, or **REQUEST CHANGES**.
+1. Read `git status`, the full diff (`git diff` or `git diff main...HEAD`), and the task spec (if present). Verify every claim directly from the diff rather than trusting prior summaries.
+2. Check every changed hunk across five lenses:
+   - **Spec fit**: missing acceptance criteria, logic bugs, unhandled edge cases.
+   - **Scope**: every edited file matches the task scope; flag debug leftovers and dead code.
+   - **Security**: auth/authz checks, injection paths, exposed secrets, unsafe defaults.
+   - **Reliability**: error paths, null safety, race conditions, cleanup.
+   - **Tests**: external behavior and key edge cases covered at the right seam.
+3. Re-run targeted verification commands when practical and record exact results (mark skipped checks explicitly as *unverified*).
+4. Emit findings ordered by severity (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`) with file/line, concrete impact, and smallest fix.
 
-## Completion Criteria
+## Output Verdict
 
-- Verdict is grounded in the real diff and states any unverified gaps.
-- Every finding includes location, impact, and actionable remediation.
-- No files were edited unless the user requested fixes.
+End with exactly one verdict: **APPROVE**, **APPROVE WITH NITS**, or **REQUEST CHANGES**.
+
+## Done Bar
+
+- Every modified file in the diff is accounted for.
+- Every finding cites an exact location, impact, and remediation.
+- Working tree remains untouched (read-only audit).

@@ -1,26 +1,45 @@
 ---
 name: pr-writer
-description: Generate a clear, English pull request title, Conventional Commit message, and structured PR description grounded in the real Git diff and test results. Use when preparing commits, pull requests, or merge requests.
+description: Draft an English Conventional Commit title and high-signal PR/MR body with visual summary, evidence, and merge danger.
+disable-model-invocation: true
 ---
 
 # PR Writer
 
-Draft crisp, accurate commit messages and PR/MR descriptions strictly from the actual diff and verification performed.
+Generate a crisp commit message and PR/MR body strictly from the **ground-truth diff** and observed verification.
 
-## Steps
+## Commit / PR Title
 
-1. Inspect `git status`, `git diff --stat`, and the relevant diff (`git diff main...HEAD` or staged changes) plus recent commit history (`git log -n 5 --oneline`).
-2. Write the commit/PR title in **English** using **Conventional Commits**:
-   - `<type>(<optional-scope>): <short imperative summary>`
-   - Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
-3. Draft the PR/MR body using:
-   - **Summary**: what changed and why (1–3 sentences).
-   - **Changes**: concise bullet list of meaningful changes (no file-by-file noise).
-   - **How to Test**: exact commands or steps to reproduce and verify.
-   - **Checklist**: acceptance criteria, tests, lint/typecheck, no secrets/debug leftovers.
-4. Only claim tests or checks passed if you actually observed them passing in this session; otherwise mark them as unverified/pending.
+Use English **Conventional Commits**: `<type>(<optional-scope>): <short imperative summary>` (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`).
 
-## Completion Criteria
+## PR Body Template
+
+```markdown
+## Summary
+
+<smallest visual that clarifies the change: shallow file tree, call tree, diff sketch, or Mermaid diagram>
+
+## Evidence
+
+- **Before:** <failing test, old behavior, or output>
+- **After:** <passing test, new behavior, or observed output>
+
+## Merge Danger
+
+**Door:** <one-way or two-way>
+**Blast Radius:** <one-word scope, e.g., local, module, api, global>
+
+<optional: 1–2 lines on rollback or consumer impact>
+```
+
+## Rules
+
+- Pick **one** smallest visual that makes the change obvious; skip preamble and prose noise.
+- Quote only test/command results actually observed in this session; label unrun checks as *unverified*.
+- Classify **one-way** doors (migrations, deletions, breaking APIs) honestly; **two-way** doors are cheap to roll back.
+
+## Done Bar
 
 - Title follows Conventional Commits in English.
-- Description matches the real diff and reports test status honestly.
+- Summary visual matches the real diff.
+- Evidence reports honest before/after status and Merge Danger specifies both **Door** and **Blast Radius**.

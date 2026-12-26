@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.md"><strong>English</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Skills" src="https://img.shields.io/badge/skills-13-2F8A5B?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-15-2F8A5B?style=flat-square&labelColor=1B2632">
   <a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.0-5B4CE2?style=flat-square&labelColor=1B2632"></a>
 </p>
 
@@ -24,7 +24,9 @@ Cada skill faz um único trabalho bem feito — você instala só o que precisa,
 | **Idiomas** | | |
 | [`conversation-practice`](skills/conversation-practice) | Simula conversas reais em outro idioma com correções leves, sugestões naturais e resumo final para estudo. | `Quero praticar conversação em inglês B1 em uma cafeteria` |
 | **Engenharia de Software** | | |
-| [`spec-planner`](skills/spec-planner) | Transforma um pedido em uma spec objetiva com lista de arquivos-alvo, critérios de aceite e comandos de verificação. | `Crie uma spec para rate limiting no login` |
+| [`grill-me`](skills/grill-me) | Ponto de entrada manual (`disable-model-invocation: true`) que aciona `grilling` para estressar um plano ou design. | `/grill-me Teste meu plano de cache` |
+| [`grilling`](skills/grilling) | Entrevista implacável por árvore de decisões em rodadas pela *frontier* (`❓` / `➡️`), separando fatos de decisões. | `Me sabatine nessa arquitetura antes de codar` |
+| [`spec-planner`](skills/spec-planner) | Sintetiza a conversa e o código em uma spec com *testing seams*, allow-list e critérios de aceite. | `Sintetize nossa conversa em uma spec` |
 | [`worktree-orchestrator`](skills/worktree-orchestrator) | Divide uma spec em subtarefas paralelas sem conflito, gerando comandos `git worktree` e prompts para executores. | `Divida docs/tasks/004-billing.md em worktrees` |
 | [`code-reviewer`](skills/code-reviewer) | Faz revisão independente e read-only de um `git diff` checando critérios de aceite, segurança, bugs e testes. | `Revise as alterações desta branch contra main` |
 | [`session-handoff`](skills/session-handoff) | Atualiza um `STATE.md` curto (máx. 60 linhas) com foco atual, decisões e próximos passos para retomar sem perder contexto. | `Atualize o STATE.md antes de eu trocar de projeto` |
