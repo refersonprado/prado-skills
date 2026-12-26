@@ -3,7 +3,7 @@
 <p align="center">
   <a href="README.pt-BR.md"><strong>Português (BR)</strong></a> ·
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-8A6A3F?style=flat-square&labelColor=1B2632"></a>
-  <img alt="Skills" src="https://img.shields.io/badge/skills-5-2F8A5B?style=flat-square&labelColor=1B2632">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-15-2F8A5B?style=flat-square&labelColor=1B2632">
   <a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.0-5B4CE2?style=flat-square&labelColor=1B2632"></a>
 </p>
 
@@ -23,6 +23,17 @@ Each skill does one job well — install only what you need, reuse across projec
 | [`study-history`](skills/study-history) | Tracks study history in `study-history.json` with spaced-repetition due dates and a subject-filtered dashboard. | `What do I need to review today?` |
 | **Languages** | | |
 | [`conversation-practice`](skills/conversation-practice) | Roleplays realistic conversations in any target language with gentle corrections, native alternatives, and a wrap-up summary. | `Practice B1 English ordering coffee` |
+| **Software Engineering** | | |
+| [`grill-me`](skills/grill-me) | User-invoked entry point (`disable-model-invocation: true`) that launches `grilling` to stress-test a plan or design. | `/grill-me Stress-test my caching plan` |
+| [`grilling`](skills/grilling) | Relentless design-tree interview in frontier rounds (`❓` / `➡️`), separating agent-verified facts from user decisions. | `Grill me on this architecture before coding` |
+| [`spec-planner`](skills/spec-planner) | Synthesizes settled chat and codebase into a task spec with testing seams, allow-list, and acceptance criteria. | `Synthesize our chat into a task spec` |
+| [`worktree-orchestrator`](skills/worktree-orchestrator) | Splits a task spec into conflict-free parallel subtasks with Git worktree commands and self-contained executor prompts. | `Split docs/tasks/004-billing.md into worktrees` |
+| [`code-reviewer`](skills/code-reviewer) | Runs an independent, read-only review of a Git diff against acceptance criteria, security hygiene, edge cases, and tests. | `Review my branch diff against main` |
+| [`session-handoff`](skills/session-handoff) | Captures current branch, decisions, and next steps into a concise `STATE.md` (max 60 lines) for seamless resumption. | `Update STATE.md before I switch projects` |
+| [`docs-adr`](skills/docs-adr) | Drafts sequential Architecture Decision Records (ADRs) and updates `docs/architecture.md` on structural choices. | `Create an ADR for choosing PostgreSQL` |
+| [`pr-writer`](skills/pr-writer) | Generates English Conventional Commit messages and structured PR/MR descriptions grounded in the real Git diff. | `Draft a PR description for this branch` |
+| [`create-skill`](skills/create-skill) | Meta-skill that creates a new atomic, tool-agnostic `SKILL.md` + `README.md` from any repeated workflow. | `Turn my migration checklist into a skill` |
+| [`create-agent`](skills/create-agent) | Meta-skill that designs a least-privilege subagent role profile with model tiering, scope, checklist, and guardrails. | `Create a read-only security-auditor agent` |
 
 > Every skill works standalone (`study-history` does not require the others), and they connect cleanly through `study-history.json`.
 
